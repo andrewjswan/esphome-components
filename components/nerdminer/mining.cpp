@@ -83,6 +83,9 @@ void update_best_diff(double candidate_diff) {
 }
 
 void record_candidate(const ActiveJob &local_job, const uint8_t *hash) {
+  if (!isSha256Valid(hash)) {
+    return;
+  }
   double diff_hash = diff_from_target(const_cast<uint8_t *>(hash));
   update_best_diff(diff_hash);
 

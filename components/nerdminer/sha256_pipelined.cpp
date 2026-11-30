@@ -79,6 +79,7 @@ bool IRAM_ATTR sha256_pipelined_mine(const uint32_t *header_swapped, uint32_t *n
       // Trigger SHA_START on block 1
       "movi.n   a3, 1                \n"
       "s32i.n   a3, a5, 0            \n"
+      "memw                          \n"
 
       // Pipeline: load block 2 (tail + nonce + SHA-256 padding) while hardware hashes block 1
       "l32i     a3,  %[in], 64       \n"
@@ -109,8 +110,7 @@ bool IRAM_ATTR sha256_pipelined_mine(const uint32_t *header_swapped, uint32_t *n
       // Trigger SHA_CONTINUE on block 2
       "movi.n   a3, 1                \n"
       "s32i.n   a3, a5, 4            \n"
-      "nop                           \n"
-      "nop                           \n"
+      "memw                          \n"
 
       // Wait for block 2 completion
       "pipe_wait2:                   \n"
@@ -120,10 +120,10 @@ bool IRAM_ATTR sha256_pipelined_mine(const uint32_t *header_swapped, uint32_t *n
       // Trigger SHA_LOAD to copy intermediate digest into SHA_TEXT[0..7]
       "movi.n   a4, 1                \n"
       "s32i.n   a4, a5, 8            \n"
+      "memw                          \n"
 
-      // Increment nonce while waiting for SHA_LOAD (also provides >=3 cycle bus spacing)
+      // Increment nonce while waiting for SHA_LOAD
       "addi.n   a2, a2, 1            \n"
-      "nop                           \n"
 
       // Wait for intermediate load
       "pipe_wait3:                   \n"
@@ -137,10 +137,10 @@ bool IRAM_ATTR sha256_pipelined_mine(const uint32_t *header_swapped, uint32_t *n
       // Trigger SHA_START for second SHA-256
       "movi.n   a4, 1                \n"
       "s32i.n   a4, a5, 0            \n"
+      "memw                          \n"
 
       // Decrement batch counter while second SHA runs
       "addi.n   a9, a9, -1           \n"
-      "nop                           \n"
 
       // Wait for second SHA completion
       "pipe_wait4:                   \n"
@@ -150,8 +150,7 @@ bool IRAM_ATTR sha256_pipelined_mine(const uint32_t *header_swapped, uint32_t *n
       // Trigger SHA_LOAD to read final digest into SHA_TEXT[0..7]
       "movi.n   a3, 1                \n"
       "s32i.n   a3, a5, 8            \n"
-      "nop                           \n"
-      "nop                           \n"
+      "memw                          \n"
 
       // Wait for final load
       "pipe_wait5:                   \n"

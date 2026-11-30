@@ -558,7 +558,10 @@ void minerWorkerHw(void *task_id) {
       std::lock_guard<std::mutex> lock(s_job_mutex);
       local_job = s_active_job;
       cached_version = local_job.version;
-      nerd_mids(midstate, local_job.data.bytearray_blockheader);
+      esp_sha_acquire_hardware();
+      sha_hal_hash_block(SHA2_256, local_job.data.bytearray_blockheader, 64 / 4, true);
+      sha_hal_read_digest(SHA2_256, midstate);
+      esp_sha_release_hardware();
       memcpy(sha_buffer, local_job.data.bytearray_blockheader + 64, 12);
     }
 
@@ -597,8 +600,17 @@ void minerWorkerHw(void *task_id) {
 
       batch_hashes++;
 
-      if (static_cast<uint16_t>(REG_READ(SHA_H_BASE + 7 * 4) >> 16) == 0) {
-        sha_ll_read_digest(SHA2_256, hash, 32);
+      uint32_t h0 = REG_READ(SHA_H_BASE + 0 * 4);
+      if ((h0 >> 16) == 0) {
+        auto *out_words = reinterpret_cast<uint32_t *>(hash);
+        *(out_words + 7) = __builtin_bswap32(h0);
+        *(out_words + 6) = __builtin_bswap32(REG_READ(SHA_H_BASE + 1 * 4));
+        *(out_words + 5) = __builtin_bswap32(REG_READ(SHA_H_BASE + 2 * 4));
+        *(out_words + 4) = __builtin_bswap32(REG_READ(SHA_H_BASE + 3 * 4));
+        *(out_words + 3) = __builtin_bswap32(REG_READ(SHA_H_BASE + 4 * 4));
+        *(out_words + 2) = __builtin_bswap32(REG_READ(SHA_H_BASE + 5 * 4));
+        *(out_words + 1) = __builtin_bswap32(REG_READ(SHA_H_BASE + 6 * 4));
+        *(out_words + 0) = __builtin_bswap32(REG_READ(SHA_H_BASE + 7 * 4));
         memcpy(local_job.data.bytearray_blockheader + 76, &n, sizeof(uint32_t));
         record_candidate(local_job, hash);
       }

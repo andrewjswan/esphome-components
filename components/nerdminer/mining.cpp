@@ -15,12 +15,7 @@
 
 #include <esp_random.h>
 
-#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
-#include <psa/crypto.h>
-#else
-#include <mbedtls/sha256.h>
-#endif
-
+#include "sha256_plus.h"
 #if defined(CONFIG_IDF_TARGET_ESP32)
 #include <sha/sha_parallel_engine.h>
 #include "sha256_pipelined.h"

@@ -427,10 +427,17 @@ void minerWorkerSw(void *task_id) {
   uint8_t inter_hash[32];
   uint8_t hash[32];
 
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+  psa_crypto_init();
+  psa_hash_operation_t base_op = PSA_HASH_OPERATION_INIT;
+  psa_hash_operation_t work_op = PSA_HASH_OPERATION_INIT;
+  size_t hash_len = 0;
+#else
   mbedtls_sha256_context base_ctx;
   mbedtls_sha256_context work_ctx;
   mbedtls_sha256_init(&base_ctx);
   mbedtls_sha256_init(&work_ctx);
+#endif
 
   while (s_mining_running.load(std::memory_order_acquire)) {
     uint32_t global_ver = s_job_version.load(std::memory_order_acquire);
@@ -447,8 +454,14 @@ void minerWorkerSw(void *task_id) {
       }
 
       // Precompute first 64-byte block state once per job
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+      psa_hash_abort(&base_op);
+      psa_hash_setup(&base_op, PSA_ALG_SHA_256);
+      psa_hash_update(&base_op, local_job.data.bytearray_blockheader, 64);
+#else
       mbedtls_sha256_starts(&base_ctx, 0);
       mbedtls_sha256_update(&base_ctx, local_job.data.bytearray_blockheader, 64);
+#endif
       memcpy(tail_and_nonce, local_job.data.bytearray_blockheader + 64, 12);
     }
 
@@ -464,6 +477,16 @@ void minerWorkerSw(void *task_id) {
 
       memcpy(tail_and_nonce + 12, &n, sizeof(uint32_t));
 
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+      work_op = PSA_HASH_OPERATION_INIT;
+      psa_hash_clone(&base_op, &work_op);
+      psa_hash_update(&work_op, tail_and_nonce, 16);
+      psa_hash_finish(&work_op, inter_hash, sizeof(inter_hash), &hash_len);
+
+      psa_hash_setup(&work_op, PSA_ALG_SHA_256);
+      psa_hash_update(&work_op, inter_hash, sizeof(inter_hash));
+      psa_hash_finish(&work_op, hash, sizeof(hash), &hash_len);
+#else
       mbedtls_sha256_clone(&work_ctx, &base_ctx);
       mbedtls_sha256_update(&work_ctx, tail_and_nonce, 16);
       mbedtls_sha256_finish(&work_ctx, inter_hash);
@@ -471,6 +494,7 @@ void minerWorkerSw(void *task_id) {
       mbedtls_sha256_starts(&work_ctx, 0);
       mbedtls_sha256_update(&work_ctx, inter_hash, 32);
       mbedtls_sha256_finish(&work_ctx, hash);
+#endif
 
       batch_hashes++;
 
@@ -492,8 +516,13 @@ void minerWorkerSw(void *task_id) {
     }
   }
 
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+  psa_hash_abort(&work_op);
+  psa_hash_abort(&base_op);
+#else
   mbedtls_sha256_free(&work_ctx);
   mbedtls_sha256_free(&base_ctx);
+#endif
   vTaskDelete(nullptr);
 }
 

@@ -45,7 +45,7 @@ constexpr uint32_t HW_BATCH_SIZE = 65536U;
 constexpr uint32_t HW_BATCH_SIZE = 16384U;
 #endif
 constexpr uint32_t SW_BATCH_SIZE = 4096U;
-constexpr uint32_t SW_YIELD_INTERVAL = 512U;
+constexpr uint32_t SW_YIELD_INTERVAL = 2048U;
 constexpr uint32_t HW_YIELD_BATCHES = 16U;
 constexpr double DEFAULT_DIFFICULTY = 0.00015;
 constexpr uint32_t KEEPALIVE_TIME_MS = 30U * 60U * 1000U;

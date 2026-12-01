@@ -5385,4 +5385,6 @@ nerd_sha256d_prefilter:
 .Lsw_pf_out:
     retw.n
     .size   nerd_sha256d_prefilter, .-nerd_sha256d_prefilter
+)");
+
 #endif

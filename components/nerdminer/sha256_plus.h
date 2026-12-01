@@ -34,6 +34,9 @@ bool nerd_sha256d(nerdSHA256_context *midstate, uint8_t *dataIn, uint8_t *double
 
 void nerd_sha256_bake(const uint32_t *digest, const uint8_t *dataIn, uint32_t *bake);  // 17 words
 bool nerd_sha256d_baked_nonce(const uint32_t *digest, uint32_t nonce, const uint32_t *bake, uint8_t *hashOut);
+#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
+extern "C" bool nerd_sha256d_prefilter(const uint32_t *midstate, const uint8_t *tail16, const uint32_t *bake);
+#endif
 
 void ByteReverseWords(uint32_t *out, const uint32_t *in, uint32_t byteCount);
 

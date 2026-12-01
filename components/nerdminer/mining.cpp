@@ -465,8 +465,7 @@ void minerWorkerSw(void *task_id) {
       uint32_t n = start_nonce + ((i >> 7) << 8) + (i & 0x7FU);
 #if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
       memcpy(tail16 + 12, &n, sizeof(uint32_t));
-      if (nerd_sha256d_prefilter(midstate, tail16, bake) &&
-          nerd_sha256d_baked_nonce(midstate, n, bake, hash)) {
+      if (nerd_sha256d_prefilter(midstate, tail16, bake) && nerd_sha256d_baked_nonce(midstate, n, bake, hash)) {
 #else
       if (nerd_sha256d_baked_nonce(midstate, n, bake, hash)) {
 #endif
@@ -547,10 +546,9 @@ void minerWorkerHw(void *task_id) {
            s_mining_running.load(std::memory_order_relaxed)) {
       uint32_t done = 0;
       bool candidate =
-          use_pipelined
-              ? sha256_pipelined_mine(header_swapped, &nonce_swapped, remaining, &done, &s_hw_mining_active)
-              : sha256_classic_safe_mine(header_swapped, &nonce_swapped, remaining, &done, verify_hash,
-                                         &s_hw_mining_active);
+          use_pipelined ? sha256_pipelined_mine(header_swapped, &nonce_swapped, remaining, &done, &s_hw_mining_active)
+                        : sha256_classic_safe_mine(header_swapped, &nonce_swapped, remaining, &done, verify_hash,
+                                                   &s_hw_mining_active);
 
       s_hashes.fetch_add(done, std::memory_order_relaxed);
       remaining = (done < remaining) ? (remaining - done) : 0;

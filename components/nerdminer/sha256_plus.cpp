@@ -617,10 +617,10 @@ IRAM_ATTR bool nerd_sha256d_baked_nonce(const uint32_t *digest, uint32_t nonce, 
   uint32_t t1 = A[4] + S3(A[1]) + F1(A[1], A[2], A[3]) + K[59] + R(59);
   A[0] += t1;
 
-  // Unroll 60 (A[0] after round 60 shifts to A[7] = H7 after round 63)
+  // Unroll 60
   temp1 = A[3] + S3(A[0]) + F1(A[0], A[1], A[2]) + K[60] + R(60);
   uint32_t a7 = A[7] + temp1;
-  if ((uint32_t) (A[0] & 0xFFFF) != 0x32E7)
+  if ((uint32_t) (a7 & 0xFFFF) != 0x32E7)
     return false;
 
   // Post 57

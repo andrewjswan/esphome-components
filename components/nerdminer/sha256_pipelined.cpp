@@ -25,11 +25,11 @@ constexpr const char *PL_TAG = "nerdminer.pl";
 
 // Layout shared with Xtensa assembly kernels (offsets must match .equ constants below)
 struct PlCtx {
-  uint32_t hdr[20];        // Byte-swapped 80-byte block header (offsets 0..79)
-  uint32_t nonce;          // In: starting swapped nonce; Out: next swapped nonce (offset 80)
-  uint32_t budget;         // In: max nonces to test; Out: remaining nonces (offset 84)
-  volatile uint32_t run;   // Checked each iteration; cleared externally to abort (offset 88)
-  uint32_t pad;            // SHA-256 padding word 0x80000000 (offset 92)
+  uint32_t hdr[20];       // Byte-swapped 80-byte block header (offsets 0..79)
+  uint32_t nonce;         // In: starting swapped nonce; Out: next swapped nonce (offset 80)
+  uint32_t budget;        // In: max nonces to test; Out: remaining nonces (offset 84)
+  volatile uint32_t run;  // Checked each iteration; cleared externally to abort (offset 88)
+  uint32_t pad;           // SHA-256 padding word 0x80000000 (offset 92)
 };
 
 using PlMineFn = uint32_t (*)(volatile uint32_t *sha_base, PlCtx *ctx);

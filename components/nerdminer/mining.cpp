@@ -515,7 +515,7 @@ void minerWorkerHw(void *task_id) {
       }
     }
 
-    uint32_t nonce_swapped = s_next_nonce.fetch_add(HW_BATCH_SIZE, std::memory_order_relaxed);
+    uint32_t nonce_swapped = s_next_nonce.fetch_add(batch_size, std::memory_order_relaxed);
     uint32_t remaining = batch_size;
 
     while (remaining > 0 && s_job_version.load(std::memory_order_relaxed) == cached_version &&

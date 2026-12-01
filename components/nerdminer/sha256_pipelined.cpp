@@ -11,8 +11,6 @@
 #else
 #include <driver/periph_ctrl.h>
 #endif
-#include <soc/dport_access.h>
-#include <soc/dport_reg.h>
 #include <soc/hwcrypto_reg.h>
 
 #include "esphome/core/log.h"

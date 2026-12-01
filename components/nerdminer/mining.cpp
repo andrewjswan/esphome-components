@@ -17,7 +17,9 @@
 
 #include "sha256_plus.h"
 #if defined(CONFIG_IDF_TARGET_ESP32)
+#include <hal/efuse_hal.h>
 #include <sha/sha_parallel_engine.h>
+#include "sha256_classic.h"
 #include "sha256_pipelined.h"
 #elif defined(CONFIG_IDF_TARGET_ESP32S2) || defined(CONFIG_IDF_TARGET_ESP32S3) || defined(CONFIG_IDF_TARGET_ESP32C3)
 #include <hal/sha_hal.h>
@@ -36,12 +38,14 @@ namespace {
 
 #if defined(CONFIG_IDF_TARGET_ESP32)
 constexpr uint32_t HW_BATCH_SIZE = 65536U;
+constexpr uint32_t HW_CLASSIC_BATCH_SIZE = 4096U;
+constexpr uint32_t HW_CLASSIC_YIELD_BATCHES = 4U;
 #else
 constexpr uint32_t HW_BATCH_SIZE = 16384U;
 #endif
+constexpr uint32_t HW_YIELD_BATCHES = 16U;
 constexpr uint32_t SW_BATCH_SIZE = 8192U;
 constexpr uint32_t SW_YIELD_INTERVAL = 2048U;
-constexpr uint32_t HW_YIELD_BATCHES = 16U;
 constexpr double DEFAULT_DIFFICULTY = 0.00015;
 constexpr uint32_t KEEPALIVE_TIME_MS = 30U * 60U * 1000U;
 
@@ -477,13 +481,19 @@ void minerWorkerSw(void *task_id) {
 #if defined(CONFIG_IDF_TARGET_ESP32)
 
 void minerWorkerHw(void *task_id) {
-  ESP_LOGD(TAG, "Starting %s (Pipelined ASM) on core %d", static_cast<char *>(task_id), xPortGetCoreID());
+  const uint32_t chip_rev = efuse_hal_get_major_chip_version();
+  const bool use_pipelined = (chip_rev >= 3U);
+  ESP_LOGD(TAG, "Starting %s (%s, rev %u) on core %d", static_cast<char *>(task_id),
+           use_pipelined ? "Pipelined ASM" : "Safe DPORT", chip_rev, xPortGetCoreID());
 
   ActiveJob local_job{};
   uint32_t cached_version = 0;
   uint32_t header_swapped[20];
   uint8_t verify_hash[32];
   uint32_t yield_batches = 0;
+
+  const uint32_t batch_size = use_pipelined ? HW_BATCH_SIZE : HW_CLASSIC_BATCH_SIZE;
+  const uint32_t yield_interval = use_pipelined ? HW_YIELD_BATCHES : HW_CLASSIC_YIELD_BATCHES;
 
   while (s_mining_running.load(std::memory_order_acquire)) {
     uint32_t global_ver = s_job_version.load(std::memory_order_acquire);
@@ -511,8 +521,11 @@ void minerWorkerHw(void *task_id) {
     while (remaining > 0 && s_job_version.load(std::memory_order_relaxed) == cached_version &&
            s_mining_running.load(std::memory_order_relaxed)) {
       uint32_t done = 0;
-      bool candidate =
-          sha256_pipelined_mine(header_swapped, &nonce_swapped, remaining, &done, verify_hash, &s_hw_mining_active);
+      bool candidate = use_pipelined
+                           ? sha256_pipelined_mine(header_swapped, &nonce_swapped, remaining, &done, verify_hash,
+                                                   &s_hw_mining_active)
+                           : sha256_classic_safe_mine(header_swapped, &nonce_swapped, remaining, &done, verify_hash,
+                                                      &s_hw_mining_active);
 
       s_hashes.fetch_add(done, std::memory_order_relaxed);
       remaining = (done < remaining) ? (remaining - done) : 0;

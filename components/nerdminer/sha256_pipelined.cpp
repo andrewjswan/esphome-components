@@ -5,12 +5,8 @@
 #include <cstring>
 
 #include <esp_attr.h>
-#include <esp_idf_version.h>
-#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
-#include <esp_private/periph_ctrl.h>
-#else
-#include <driver/periph_ctrl.h>
-#endif
+#include <soc/dport_access.h>
+#include <soc/dport_reg.h>
 #include <soc/hwcrypto_reg.h>
 
 #include "esphome/core/log.h"
@@ -382,7 +378,6 @@ bool pl_selftest(PlMineFn fn) {
   test_ctx.pad = 0x80000000U;
   test_ctx.run = 1U;
 
-  periph_module_reset(PERIPH_SHA_MODULE);
   size_t found = 0;
   auto *sha_base = reinterpret_cast<volatile uint32_t *>(SHA_TEXT_BASE);
 
@@ -398,8 +393,8 @@ bool pl_selftest(PlMineFn fn) {
 }  // namespace
 
 void sha256_pipelined_init() {
-  periph_module_enable(PERIPH_SHA_MODULE);
-  periph_module_reset(PERIPH_SHA_MODULE);
+  DPORT_REG_SET_BIT(DPORT_PERI_CLK_EN_REG, DPORT_PERI_EN_SHA);
+  DPORT_REG_CLR_BIT(DPORT_PERI_RST_EN_REG, DPORT_PERI_EN_SHA | DPORT_PERI_EN_SECUREBOOT);
 }
 
 void sha256_pipelined_select_loop() {
@@ -446,15 +441,16 @@ bool IRAM_ATTR sha256_pipelined_mine(const uint32_t *header_swapped, uint32_t *n
     return false;
   }
 
+  if ((DPORT_REG_READ(DPORT_PERI_CLK_EN_REG) & DPORT_PERI_EN_SHA) == 0U) {
+    sha256_pipelined_init();
+  }
+
   static PlCtx ctx{};
   std::memcpy(ctx.hdr, header_swapped, sizeof(ctx.hdr));
   ctx.nonce = *nonce_swapped;
   ctx.budget = max_iterations;
   ctx.pad = 0x80000000U;
   ctx.run = *mining_flag ? 1U : 0U;
-
-  // Reset SHA peripheral state before starting a chunk so any prior abandoned state is cleared
-  periph_module_reset(PERIPH_SHA_MODULE);
 
   auto *sha_base = reinterpret_cast<volatile uint32_t *>(SHA_TEXT_BASE);
   uint32_t hit = PL_LOOPS[s_pl_loop_idx].fn(sha_base, &ctx);

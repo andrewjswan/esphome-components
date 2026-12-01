@@ -428,7 +428,8 @@ void sha256_pipelined_health(bool confirmed) {
   if (unconfirmed >= 8U && cur + 1U < PL_LOOP_COUNT) {
     cur++;
     s_pl_loop_idx = cur;
-    ESP_LOGW(PL_TAG, "%u/%u HW candidates unconfirmed; stepping down to: %s", unconfirmed, hits, PL_LOOPS[cur].name);
+    ESP_LOGW(PL_TAG, "%lu/%lu HW candidates unconfirmed; stepping down to: %s", static_cast<unsigned long>(unconfirmed),
+             static_cast<unsigned long>(hits), PL_LOOPS[cur].name);
   }
   hits = 0;
   unconfirmed = 0;

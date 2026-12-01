@@ -516,7 +516,7 @@ void minerWorkerHw(void *task_id) {
     }
 
     uint32_t nonce_swapped = s_next_nonce.fetch_add(HW_BATCH_SIZE, std::memory_order_relaxed);
-    uint32_t remaining = HW_BATCH_SIZE;
+    uint32_t remaining = batch_size;
 
     while (remaining > 0 && s_job_version.load(std::memory_order_relaxed) == cached_version &&
            s_mining_running.load(std::memory_order_relaxed)) {
@@ -537,7 +537,7 @@ void minerWorkerHw(void *task_id) {
       }
 
       // Feed standard ESPHome IDLE WDT periodically without reconfiguring watchdog
-      if (++yield_batches >= HW_YIELD_BATCHES) {
+      if (++yield_batches >= yield_interval) {
         yield_batches = 0;
         vTaskDelay(1);
       }

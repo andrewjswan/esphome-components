@@ -9,8 +9,9 @@
 
 namespace esphome::nerdminer {
 
-bool IRAM_ATTR sha256_classic_safe_mine(const uint32_t *header_swapped, uint32_t *nonce_swapped, uint32_t max_iterations,
-                                        uint32_t *hashes_done, uint8_t *hash_out, const volatile bool *mining_flag) {
+bool IRAM_ATTR sha256_classic_safe_mine(const uint32_t *header_swapped, uint32_t *nonce_swapped,
+                                        uint32_t max_iterations, uint32_t *hashes_done, uint8_t *hash_out,
+                                        const volatile bool *mining_flag) {
   uint32_t n_swapped = *nonce_swapped;
   uint32_t count = 0;
 

@@ -556,12 +556,6 @@ void minerWorkerHw(void *task_id) {
           mbedtls_sha256(header_copy, 80, inter_hash, 0);
           mbedtls_sha256(inter_hash, 32, verify_hash, 0);
 
-          // Byte-swap each 32-bit word in place so H7 (with leading difficulty zeros) stays in words[7]
-          auto *w = reinterpret_cast<uint32_t *>(verify_hash);
-          for (int i = 0; i < 8; ++i) {
-            *(w + i) = __builtin_bswap32(*(w + i));
-          }
-
           bool confirmed = isSha256Valid(verify_hash);
           sha256_pipelined_health(confirmed);
           if (confirmed) {

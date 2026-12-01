@@ -548,6 +548,30 @@ void minerWorkerHw(void *task_id) {
         uint32_t candidate_nonce = __builtin_bswap32(nonce_swapped - 1U);
         if (use_pipelined) {
           bool confirmed = nerd_sha256d_baked_nonce(hw_midstate, candidate_nonce, hw_bake, verify_hash);
+          if (!confirmed) {
+            // Probe adjacent offsets (-2 and 0) in case pipeline exit cursor shifted by 1
+            uint32_t alt_m2 = __builtin_bswap32(nonce_swapped - 2U);
+            uint32_t alt_0 = __builtin_bswap32(nonce_swapped);
+            if (nerd_sha256d_baked_nonce(hw_midstate, alt_m2, hw_bake, verify_hash)) {
+              ESP_LOGW(TAG, "HW candidate matched at offset -2 (n_swap=0x%08lx)",
+                       static_cast<unsigned long>(nonce_swapped));
+              candidate_nonce = alt_m2;
+              confirmed = true;
+            } else if (nerd_sha256d_baked_nonce(hw_midstate, alt_0, hw_bake, verify_hash)) {
+              ESP_LOGW(TAG, "HW candidate matched at offset 0 (n_swap=0x%08lx)",
+                       static_cast<unsigned long>(nonce_swapped));
+              candidate_nonce = alt_0;
+              confirmed = true;
+            } else {
+              static uint32_t dbg_miss = 0;
+              if (dbg_miss++ < 5U) {
+                ESP_LOGW(TAG, "HW candidate miss #%lu: n_swap=0x%08lx hdr0=0x%08lx hdr19=0x%08lx",
+                         static_cast<unsigned long>(dbg_miss), static_cast<unsigned long>(nonce_swapped),
+                         static_cast<unsigned long>(*(header_swapped + 0)),
+                         static_cast<unsigned long>(*(header_swapped + 19)));
+              }
+            }
+          }
           sha256_pipelined_health(confirmed);
           if (confirmed) {
             memcpy(local_job.data.bytearray_blockheader + 76, &candidate_nonce, sizeof(uint32_t));

@@ -14,6 +14,7 @@
 #include <lwip/sockets.h>
 
 #include <esp_random.h>
+#include <mbedtls/sha256.h>
 
 #include "sha256_plus.h"
 #if defined(CONFIG_IDF_TARGET_ESP32)
@@ -547,31 +548,24 @@ void minerWorkerHw(void *task_id) {
       if (candidate) {
         uint32_t candidate_nonce = __builtin_bswap32(nonce_swapped - 1U);
         if (use_pipelined) {
-          bool confirmed = nerd_sha256d_baked_nonce(hw_midstate, candidate_nonce, hw_bake, verify_hash);
-          if (!confirmed) {
-            // Probe adjacent offsets (-2 and 0) in case pipeline exit cursor shifted by 1
-            uint32_t alt_m2 = __builtin_bswap32(nonce_swapped - 2U);
-            uint32_t alt_0 = __builtin_bswap32(nonce_swapped);
-            if (nerd_sha256d_baked_nonce(hw_midstate, alt_m2, hw_bake, verify_hash)) {
-              ESP_LOGW(TAG, "HW candidate matched at offset -2 (n_swap=0x%08lx)",
-                       static_cast<unsigned long>(nonce_swapped));
-              candidate_nonce = alt_m2;
-              confirmed = true;
-            } else if (nerd_sha256d_baked_nonce(hw_midstate, alt_0, hw_bake, verify_hash)) {
-              ESP_LOGW(TAG, "HW candidate matched at offset 0 (n_swap=0x%08lx)",
-                       static_cast<unsigned long>(nonce_swapped));
-              candidate_nonce = alt_0;
-              confirmed = true;
-            } else {
-              static uint32_t dbg_miss = 0;
-              if (dbg_miss++ < 5U) {
-                ESP_LOGW(TAG, "HW candidate miss #%lu: n_swap=0x%08lx hdr0=0x%08lx hdr19=0x%08lx",
-                         static_cast<unsigned long>(dbg_miss), static_cast<unsigned long>(nonce_swapped),
-                         static_cast<unsigned long>(*(header_swapped + 0)),
-                         static_cast<unsigned long>(*(header_swapped + 19)));
-              }
-            }
+          uint8_t header_copy[80];
+          memcpy(header_copy, local_job.data.bytearray_blockheader, 80);
+          memcpy(header_copy + 76, &candidate_nonce, sizeof(uint32_t));
+
+          uint8_t inter_hash[32];
+          mbedtls_sha256(header_copy, 80, inter_hash, 0);
+          mbedtls_sha256(inter_hash, 32, verify_hash, 0);
+
+          // mbedtls_sha256 outputs big-endian bytes; reverse 32-bit words to match diff_from_target / isSha256Valid
+          auto *w = reinterpret_cast<uint32_t *>(verify_hash);
+          for (int i = 0; i < 4; ++i) {
+            uint32_t a = __builtin_bswap32(*(w + i));
+            uint32_t b = __builtin_bswap32(*(w + 7 - i));
+            *(w + i) = b;
+            *(w + 7 - i) = a;
           }
+
+          bool confirmed = isSha256Valid(verify_hash);
           sha256_pipelined_health(confirmed);
           if (confirmed) {
             memcpy(local_job.data.bytearray_blockheader + 76, &candidate_nonce, sizeof(uint32_t));

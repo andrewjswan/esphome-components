@@ -14,7 +14,6 @@
 #include <lwip/sockets.h>
 
 #include <esp_random.h>
-#include <mbedtls/sha256.h>
 
 #include "sha256_plus.h"
 #if defined(CONFIG_IDF_TARGET_ESP32)
@@ -543,13 +542,10 @@ void minerWorkerHw(void *task_id) {
       if (candidate) {
         uint32_t candidate_nonce = __builtin_bswap32(nonce_swapped - 1U);
         if (use_pipelined) {
-          uint8_t header_copy[80];
-          memcpy(header_copy, local_job.data.bytearray_blockheader, 80);
-          memcpy(header_copy + 76, &candidate_nonce, sizeof(uint32_t));
-
-          uint8_t inter_hash[32];
-          mbedtls_sha256(header_copy, 80, inter_hash, 0);
-          mbedtls_sha256(inter_hash, 32, verify_hash, 0);
+          uint8_t tail16[16];
+          memcpy(tail16, local_job.data.bytearray_blockheader + 64, 12);
+          memcpy(tail16 + 12, &candidate_nonce, sizeof(uint32_t));
+          nerd_sha256d(&hw_ctx, tail16, verify_hash);
 
           bool confirmed = isSha256Valid(verify_hash);
           sha256_pipelined_health(confirmed);

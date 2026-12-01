@@ -451,10 +451,6 @@ void minerWorkerSw(void *task_id) {
     // leaving low byte >= 0x80 exclusively to the pipelined HW cursor.
     uint32_t start_nonce = s_next_nonce.fetch_add(SW_BATCH_SIZE * 2U, std::memory_order_relaxed);
     uint32_t batch_hashes = 0;
-#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
-    uint8_t tail16[16];
-    memcpy(tail16, local_job.data.bytearray_blockheader + 64, 12);
-#endif
 
     for (uint32_t i = 0; i < SW_BATCH_SIZE; ++i) {
       if (s_job_version.load(std::memory_order_relaxed) != cached_version ||
@@ -463,12 +459,7 @@ void minerWorkerSw(void *task_id) {
       }
 
       uint32_t n = start_nonce + ((i >> 7) << 8) + (i & 0x7FU);
-#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
-      memcpy(tail16 + 12, &n, sizeof(uint32_t));
-      if (nerd_sha256d_prefilter(midstate, tail16, bake) && nerd_sha256d_baked_nonce(midstate, n, bake, hash)) {
-#else
       if (nerd_sha256d_baked_nonce(midstate, n, bake, hash)) {
-#endif
         memcpy(local_job.data.bytearray_blockheader + 76, &n, sizeof(uint32_t));
         record_candidate(local_job, hash);
       }

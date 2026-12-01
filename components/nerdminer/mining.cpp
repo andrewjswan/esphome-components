@@ -495,8 +495,6 @@ void minerWorkerHw(void *task_id) {
   ActiveJob local_job{};
   uint32_t cached_version = 0;
   uint32_t header_swapped[20];
-  uint32_t hw_midstate[8];
-  uint32_t hw_bake[17];
   uint8_t verify_hash[32];
   uint32_t hw_swapped_cursor = 0;
   uint32_t yield_batches = 0;
@@ -522,9 +520,6 @@ void minerWorkerHw(void *task_id) {
       for (int i = 0; i < 20; i++) {
         header_swapped[i] = __builtin_bswap32(header_words[i]);
       }
-
-      nerd_mids(hw_midstate, local_job.data.bytearray_blockheader);
-      nerd_sha256_bake(hw_midstate, local_job.data.bytearray_blockheader + 64, hw_bake);
 
       // Top bit set in swapped space guarantees native low byte >= 0x80 (disjoint from SW worker)
       hw_swapped_cursor = __builtin_bswap32(esp_random()) | 0x80000000U;

@@ -447,16 +447,18 @@ void minerWorkerSw(void *task_id) {
       nerd_sha256_bake(midstate, local_job.data.bytearray_blockheader + 64, bake);
     }
 
-    uint32_t start_nonce = s_next_nonce.fetch_add(SW_BATCH_SIZE, std::memory_order_relaxed);
-    uint32_t end_nonce = start_nonce + SW_BATCH_SIZE;
+    // Reserve 2x span so SW worker only searches nonces with low byte < 0x80,
+    // leaving low byte >= 0x80 exclusively to the pipelined HW cursor.
+    uint32_t start_nonce = s_next_nonce.fetch_add(SW_BATCH_SIZE * 2U, std::memory_order_relaxed);
     uint32_t batch_hashes = 0;
 
-    for (uint32_t n = start_nonce; n != end_nonce; ++n) {
+    for (uint32_t i = 0; i < SW_BATCH_SIZE; ++i) {
       if (s_job_version.load(std::memory_order_relaxed) != cached_version ||
           !s_mining_running.load(std::memory_order_relaxed)) {
         break;
       }
 
+      uint32_t n = start_nonce + ((i >> 7) << 8) + (i & 0x7FU);
       if (nerd_sha256d_baked_nonce(midstate, n, bake, hash)) {
         memcpy(local_job.data.bytearray_blockheader + 76, &n, sizeof(uint32_t));
         record_candidate(local_job, hash);
@@ -483,17 +485,22 @@ void minerWorkerSw(void *task_id) {
 void minerWorkerHw(void *task_id) {
   const uint32_t chip_rev = efuse_hal_get_major_chip_version();
   const bool use_pipelined = (chip_rev >= 3U);
-  ESP_LOGD(TAG, "Starting %s (%s, rev %u) on core %d", static_cast<char *>(task_id),
-           use_pipelined ? "Pipelined ASM" : "Safe DPORT", chip_rev, xPortGetCoreID());
+  if (use_pipelined) {
+    sha256_pipelined_select_loop();
+  }
+  ESP_LOGD(TAG, "Starting %s (%s, rev %lu) on core %d", static_cast<char *>(task_id),
+           use_pipelined ? "Pipelined ASM" : "Safe DPORT", static_cast<unsigned long>(chip_rev), xPortGetCoreID());
 
   ActiveJob local_job{};
   uint32_t cached_version = 0;
   uint32_t header_swapped[20];
+  nerdSHA256_context hw_ctx{};
   uint8_t verify_hash[32];
+  uint32_t hw_swapped_cursor = 0;
   uint32_t yield_batches = 0;
 
-  const uint32_t batch_size = use_pipelined ? HW_BATCH_SIZE : HW_CLASSIC_BATCH_SIZE;
-  const uint32_t yield_interval = use_pipelined ? HW_YIELD_BATCHES : HW_CLASSIC_YIELD_BATCHES;
+  const uint32_t batch_size = use_pipelined ? (HW_BATCH_SIZE * 4U) : HW_CLASSIC_BATCH_SIZE;
+  const uint32_t yield_interval = use_pipelined ? 2U : HW_CLASSIC_YIELD_BATCHES;
 
   while (s_mining_running.load(std::memory_order_acquire)) {
     uint32_t global_ver = s_job_version.load(std::memory_order_acquire);
@@ -513,26 +520,46 @@ void minerWorkerHw(void *task_id) {
       for (int i = 0; i < 20; i++) {
         header_swapped[i] = __builtin_bswap32(header_words[i]);
       }
+
+      nerd_mids(hw_ctx.digest, local_job.data.bytearray_blockheader);
+
+      // Top bit set in swapped space guarantees native low byte >= 0x80 (disjoint from SW worker)
+      hw_swapped_cursor = __builtin_bswap32(esp_random()) | 0x80000000U;
     }
 
-    uint32_t nonce_swapped = s_next_nonce.fetch_add(batch_size, std::memory_order_relaxed);
+    uint32_t nonce_swapped =
+        use_pipelined ? hw_swapped_cursor : s_next_nonce.fetch_add(batch_size, std::memory_order_relaxed);
     uint32_t remaining = batch_size;
 
     while (remaining > 0 && s_job_version.load(std::memory_order_relaxed) == cached_version &&
            s_mining_running.load(std::memory_order_relaxed)) {
       uint32_t done = 0;
-      bool candidate = use_pipelined ? sha256_pipelined_mine(header_swapped, &nonce_swapped, remaining, &done,
-                                                             verify_hash, &s_hw_mining_active)
-                                     : sha256_classic_safe_mine(header_swapped, &nonce_swapped, remaining, &done,
-                                                                verify_hash, &s_hw_mining_active);
+      bool candidate =
+          use_pipelined ? sha256_pipelined_mine(header_swapped, &nonce_swapped, remaining, &done, &s_hw_mining_active)
+                        : sha256_classic_safe_mine(header_swapped, &nonce_swapped, remaining, &done, verify_hash,
+                                                   &s_hw_mining_active);
 
       s_hashes.fetch_add(done, std::memory_order_relaxed);
       remaining = (done < remaining) ? (remaining - done) : 0;
 
       if (candidate) {
         uint32_t candidate_nonce = __builtin_bswap32(nonce_swapped - 1U);
-        memcpy(local_job.data.bytearray_blockheader + 76, &candidate_nonce, sizeof(uint32_t));
-        record_candidate(local_job, verify_hash);
+        if (use_pipelined) {
+          uint8_t tail16[16];
+          memcpy(tail16, local_job.data.bytearray_blockheader + 64, 12);
+          memcpy(tail16 + 12, &candidate_nonce, sizeof(uint32_t));
+          nerd_sha256d(&hw_ctx, tail16, verify_hash);
+
+          bool confirmed = isSha256Valid(verify_hash);
+          sha256_pipelined_health(confirmed);
+          if (confirmed) {
+            memcpy(local_job.data.bytearray_blockheader + 76, &candidate_nonce, sizeof(uint32_t));
+            record_candidate(local_job, verify_hash);
+          }
+        } else {
+          memcpy(local_job.data.bytearray_blockheader + 76, &candidate_nonce, sizeof(uint32_t));
+          record_candidate(local_job, verify_hash);
+        }
       }
 
       // Feed standard ESPHome IDLE WDT periodically without reconfiguring watchdog
@@ -540,6 +567,10 @@ void minerWorkerHw(void *task_id) {
         yield_batches = 0;
         vTaskDelay(1);
       }
+    }
+
+    if (use_pipelined) {
+      hw_swapped_cursor = nonce_swapped;
     }
   }
 

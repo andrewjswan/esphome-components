@@ -70,7 +70,7 @@ void sha256_prefilter_bake(const uint32_t *midstate, const uint8_t *tail16, uint
   *(bake16 + 9) = a5;                                       // a -> a7 (becomes new a = temp1 + temp2)
   *(bake16 + 10) = a6;                                      // b -> a8 (becomes new b in round 4)
   *(bake16 + 11) = a7;                                      // c -> a9 (becomes new c in round 4)
-  *(bake16 + 12) = a0;                                      // d -> a10 (becomes new d in round 4)
+  *(bake16 + 12) = a7;                                      // d -> a10 (becomes new d in round 4)
   *(bake16 + 13) = a4 + s3(a1) + f1(a1, a2, a3) + SW_K[3];  // partial temp1 -> a11 (W[3] added in asm)
   *(bake16 + 14) = s2(a5) + f0(a5, a6, a7);                 // temp2 -> a13
   *(bake16 + 15) = 0U;

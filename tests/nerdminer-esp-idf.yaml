@@ -1,0 +1,12 @@
+# NerdMiner component test with ESP-IDF framework
+substitutions:
+  device: "nerdminer-esp-idf"
+  name: "nerdminer-esp-idf"
+  friendly_name: "NerdMiner ESP-IDF Test"
+  project_name: "ajs.nerdminer-test"
+  comment: "ESPHome NerdMiner Component Test (ESP-IDF)"
+
+packages:
+  base: !include common/base.yaml
+  framework: !include common/esp-idf.yaml
+  component: !include components/nerdminer.yaml

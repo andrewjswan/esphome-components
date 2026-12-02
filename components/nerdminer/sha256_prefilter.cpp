@@ -62,16 +62,17 @@ void sha256_prefilter_bake(const uint32_t *midstate, const uint8_t *tail16, uint
   round_step(a7, a0, a1, a2, a3, a4, a5, a6, w1, SW_K[1]);
   round_step(a6, a7, a0, a1, a2, a3, a4, a5, w2, SW_K[2]);
 
-  *(bake16 + 5) = a0;
-  *(bake16 + 6) = a1;
-  *(bake16 + 7) = a2;
-  *(bake16 + 8) = a3;
-  *(bake16 + 9) = a4;
-  *(bake16 + 10) = a5;
-  *(bake16 + 11) = a6;
-  *(bake16 + 12) = a7;
-  *(bake16 + 13) = a4 + s3(a1) + f1(a1, a2, a3) + SW_K[3];
-  *(bake16 + 14) = s2(a5) + f0(a5, a6, a7);
+  // Precompute partial round 3 (nonce W[3] is added inside assembly at runtime)
+  *(bake16 + 5) = a5;                                        // a (becomes b in round 4)
+  *(bake16 + 6) = a6;                                        // b (becomes c in round 4)
+  *(bake16 + 7) = a7;                                        // c (becomes d in round 4)
+  *(bake16 + 8) = a0;                                        // d (d + t1 becomes e in round 4)
+  *(bake16 + 9) = a1;                                        // e (becomes f in round 4)
+  *(bake16 + 10) = a2;                                       // f (becomes g in round 4)
+  *(bake16 + 11) = a3;                                       // g (becomes h in round 4)
+  *(bake16 + 12) = a4 + s3(a1) + f1(a1, a2, a3) + SW_K[3];   // h + S1(e) + ch(e,f,g) + K[3]
+  *(bake16 + 13) = s2(a5) + f0(a5, a6, a7);                  // S0(a) + maj(a,b,c)
+  *(bake16 + 14) = 0U;
   *(bake16 + 15) = 0U;
 }
 

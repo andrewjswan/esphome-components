@@ -1,5 +1,6 @@
 #pragma once
 
+#include <sdkconfig.h>
 #include <stdbool.h>
 #include <stdint.h>
 

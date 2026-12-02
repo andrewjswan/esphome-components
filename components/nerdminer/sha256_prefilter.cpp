@@ -115,7 +115,7 @@ bool sha256_prefilter_init() {
 }  // namespace esphome::nerdminer
 
 asm(R"(
-    .section .iram1.sw_sha256d, "ax"
+    .section .text.sw_sha256d, "ax"
     .literal_position
     .literal .Lsw_k0, 0x11002000
     .literal .Lsw_k1, 0x80000000

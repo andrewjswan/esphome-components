@@ -16,6 +16,10 @@
 #include <esp_random.h>
 
 #include "sha256_plus.h"
+#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
+#include "sha256_prefilter.h"
+#endif
+
 #if defined(CONFIG_IDF_TARGET_ESP32)
 #include <hal/efuse_hal.h>
 #include <sha/sha_parallel_engine.h>
@@ -421,6 +425,11 @@ void runStratumWorker(void *name) {
 }
 
 void minerWorkerSw(void *task_id) {
+#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
+  const bool use_asm_prefilter = sha256_prefilter_init();
+  uint32_t bake16[16];
+  uint8_t tail16[16];
+#endif
   ESP_LOGD(TAG, "Starting %s on core %d", static_cast<char *>(task_id), xPortGetCoreID());
 
   ActiveJob local_job{};
@@ -445,6 +454,12 @@ void minerWorkerSw(void *task_id) {
 
       nerd_mids(midstate, local_job.data.bytearray_blockheader);
       nerd_sha256_bake(midstate, local_job.data.bytearray_blockheader + 64, bake);
+#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
+      memcpy(tail16, local_job.data.bytearray_blockheader + 64, 16);
+      if (use_asm_prefilter) {
+        sha256_prefilter_bake(midstate, tail16, bake16);
+      }
+#endif
     }
 
     // Reserve 2x span so SW worker only searches nonces with low byte < 0x80,
@@ -459,7 +474,18 @@ void minerWorkerSw(void *task_id) {
       }
 
       uint32_t n = start_nonce + ((i >> 7) << 8) + (i & 0x7FU);
+#if defined(CONFIG_IDF_TARGET_ESP32) || defined(CONFIG_IDF_TARGET_ESP32S3)
+      bool hit = false;
+      if (use_asm_prefilter) {
+        memcpy(tail16 + 12, &n, sizeof(uint32_t));
+        hit = nerd_sha256d_prefilter(midstate, tail16, bake16) && nerd_sha256d_baked_nonce(midstate, n, bake, hash);
+      } else {
+        hit = nerd_sha256d_baked_nonce(midstate, n, bake, hash);
+      }
+      if (hit) {
+#else
       if (nerd_sha256d_baked_nonce(midstate, n, bake, hash)) {
+#endif
         memcpy(local_job.data.bytearray_blockheader + 76, &n, sizeof(uint32_t));
         record_candidate(local_job, hash);
       }

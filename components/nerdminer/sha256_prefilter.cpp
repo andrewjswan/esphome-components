@@ -63,14 +63,14 @@ void sha256_prefilter_bake(const uint32_t *midstate, const uint8_t *tail16, uint
   round_step(a6, a7, a0, a1, a2, a3, a4, a5, w2, SW_K[2]);
 
   // Precompute partial round 3 in the exact register slot order loaded by nerd_sha256d_prefilter
-  *(bake16 + 5) = a0;                                       // d -> a2 (becomes new e after adding temp1)
-  *(bake16 + 6) = a1;                                       // e -> a3 (becomes new f in round 4)
-  *(bake16 + 7) = a2;                                       // f -> a5 (becomes new g in round 4)
-  *(bake16 + 8) = a3;                                       // g -> a6 (becomes new h in round 4)
-  *(bake16 + 9) = a5;                                       // a -> a7 (becomes new a = temp1 + temp2)
-  *(bake16 + 10) = a6;                                      // b -> a8 (becomes new b in round 4)
-  *(bake16 + 11) = a7;                                      // c -> a9 (becomes new c in round 4)
-  *(bake16 + 12) = a7;                                      // d -> a10 (becomes new d in round 4)
+  *(bake16 + 5) = a0;                                       // d_r3 -> a2 (a2 + temp1 becomes e_r4)
+  *(bake16 + 6) = a1;                                       // e_r3 -> a3 (becomes f_r4)
+  *(bake16 + 7) = a2;                                       // f_r3 -> a5 (becomes g_r4)
+  *(bake16 + 8) = a3;                                       // g_r3 -> a6 (becomes h_r4)
+  *(bake16 + 9) = 0U;                                       // unused slot -> a7 (overwritten by temp1 + temp2 = a_r4)
+  *(bake16 + 10) = a5;                                      // a_r3 -> a8 (becomes b_r4)
+  *(bake16 + 11) = a6;                                      // b_r3 -> a9 (becomes c_r4)
+  *(bake16 + 12) = a7;                                      // c_r3 -> a10 (becomes d_r4)
   *(bake16 + 13) = a4 + s3(a1) + f1(a1, a2, a3) + SW_K[3];  // partial temp1 -> a11 (W[3] added in asm)
   *(bake16 + 14) = s2(a5) + f0(a5, a6, a7);                 // temp2 -> a13
   *(bake16 + 15) = 0U;

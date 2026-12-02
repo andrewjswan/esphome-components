@@ -13,7 +13,7 @@
  */
 
 #define NDEBUG
-#include "nerdSHA256plus.h"
+#include "sha256_plus.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -644,30 +644,16 @@ IRAM_ATTR bool nerd_sha256d_baked_nonce(const uint32_t *digest, uint32_t nonce, 
   P(A[2], A[3], A[4], A[5], A[6], A[7], A[0], A[1], R(62), K[62]);
   P(A[1], A[2], A[3], A[4], A[5], A[6], A[7], A[0], R(63), K[63]);
 
-  temp1 = 0x6A09E667 + A[0];
-  ((uint32_t *) doubleHash)[0] =
-      (temp1 << 24) | ((temp1 << 8) & 0x00FF0000) | ((temp1 >> 8) & 0x0000FF00) | (temp1 >> 24);
-  temp1 = 0xBB67AE85 + A[1];
-  ((uint32_t *) doubleHash)[1] =
-      (temp1 << 24) | ((temp1 << 8) & 0x00FF0000) | ((temp1 >> 8) & 0x0000FF00) | (temp1 >> 24);
-  temp1 = 0x3C6EF372 + A[2];
-  ((uint32_t *) doubleHash)[2] =
-      (temp1 << 24) | ((temp1 << 8) & 0x00FF0000) | ((temp1 >> 8) & 0x0000FF00) | (temp1 >> 24);
-  temp1 = 0xA54FF53A + A[3];
-  ((uint32_t *) doubleHash)[3] =
-      (temp1 << 24) | ((temp1 << 8) & 0x00FF0000) | ((temp1 >> 8) & 0x0000FF00) | (temp1 >> 24);
-  temp1 = 0x510E527F + A[4];
-  ((uint32_t *) doubleHash)[4] =
-      (temp1 << 24) | ((temp1 << 8) & 0x00FF0000) | ((temp1 >> 8) & 0x0000FF00) | (temp1 >> 24);
-  temp1 = 0x9B05688C + A[5];
-  ((uint32_t *) doubleHash)[5] =
-      (temp1 << 24) | ((temp1 << 8) & 0x00FF0000) | ((temp1 >> 8) & 0x0000FF00) | (temp1 >> 24);
-  temp1 = 0x1F83D9AB + A[6];
-  ((uint32_t *) doubleHash)[6] =
-      (temp1 << 24) | ((temp1 << 8) & 0x00FF0000) | ((temp1 >> 8) & 0x0000FF00) | (temp1 >> 24);
-  temp1 = 0x5BE0CD19 + A[7];
-  ((uint32_t *) doubleHash)[7] =
-      (temp1 << 24) | ((temp1 << 8) & 0x00FF0000) | ((temp1 >> 8) & 0x0000FF00) | (temp1 >> 24);
+  auto *out_words = reinterpret_cast<uint32_t *>(doubleHash);
+  *(out_words + 7) = __builtin_bswap32(0x6A09E667U + A[0]);
+  *(out_words + 6) = __builtin_bswap32(0xBB67AE85U + A[1]);
+  *(out_words + 5) = __builtin_bswap32(0x3C6EF372U + A[2]);
+  *(out_words + 4) = __builtin_bswap32(0xA54FF53AU + A[3]);
+  *(out_words + 3) = __builtin_bswap32(0x510E527FU + A[4]);
+  *(out_words + 2) = __builtin_bswap32(0x9B05688CU + A[5]);
+  *(out_words + 1) = __builtin_bswap32(0x1F83D9ABU + A[6]);
+  *(out_words + 0) = __builtin_bswap32(0x5BE0CD19U + A[7]);
+
   return true;
 }
 

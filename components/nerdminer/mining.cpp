@@ -585,13 +585,8 @@ void minerWorkerHw(void *task_id) {
   ActiveJob local_job{};
   uint32_t cached_version = 0;
   uint32_t midstate[8];
-  uint8_t sha_buffer[64];
+  uint32_t tail_words[3];
   uint8_t hash[32];
-
-  memset(sha_buffer, 0, sizeof(sha_buffer));
-  sha_buffer[16] = 0x80;
-  sha_buffer[62] = 0x02;
-  sha_buffer[63] = 0x80;
 
   while (s_mining_running.load(std::memory_order_acquire)) {
     uint32_t global_ver = s_job_version.load(std::memory_order_acquire);
@@ -601,14 +596,16 @@ void minerWorkerHw(void *task_id) {
     }
 
     if (global_ver != cached_version) {
-      std::lock_guard<std::mutex> lock(s_job_mutex);
-      local_job = s_active_job;
-      cached_version = local_job.version;
+      {
+        std::lock_guard<std::mutex> lock(s_job_mutex);
+        local_job = s_active_job;
+        cached_version = local_job.version;
+      }
       esp_sha_acquire_hardware();
       sha_hal_hash_block(SHA2_256, local_job.data.bytearray_blockheader, 64 / 4, true);
       sha_hal_read_digest(SHA2_256, midstate);
       esp_sha_release_hardware();
-      memcpy(sha_buffer, local_job.data.bytearray_blockheader + 64, 12);
+      memcpy(tail_words, local_job.data.bytearray_blockheader + 64, sizeof(tail_words));
     }
 
     uint32_t start_nonce = s_next_nonce.fetch_add(HW_BATCH_SIZE, std::memory_order_relaxed);
@@ -618,26 +615,33 @@ void minerWorkerHw(void *task_id) {
     esp_sha_acquire_hardware();
     REG_WRITE(SHA_MODE_REG, SHA2_256);
 
+    // SHA_TEXT[5..14] are invariant zeros across both SHA-256d blocks; clear once per batch.
+    for (int i = 5; i < 15; i++) {
+      REG_WRITE(SHA_TEXT_BASE + i * 4, 0);
+    }
+
     for (uint32_t n = start_nonce; n != end_nonce; ++n) {
       if (s_job_version.load(std::memory_order_relaxed) != cached_version ||
           !s_mining_running.load(std::memory_order_relaxed)) {
         break;
       }
 
-      memcpy(sha_buffer + 12, &n, sizeof(uint32_t));
-
       nerd_sha_ll_write_digest(midstate);
-      sha_ll_fill_text_block(sha_buffer, 16);
+      REG_WRITE(SHA_TEXT_BASE + 0 * 4, tail_words[0]);
+      REG_WRITE(SHA_TEXT_BASE + 1 * 4, tail_words[1]);
+      REG_WRITE(SHA_TEXT_BASE + 2 * 4, tail_words[2]);
+      REG_WRITE(SHA_TEXT_BASE + 3 * 4, n);
+      REG_WRITE(SHA_TEXT_BASE + 4 * 4, 0x00000080U);
+      REG_WRITE(SHA_TEXT_BASE + 15 * 4, 0x80020000U);  // 640 bits (80 bytes) in LE register format
+
       sha_ll_continue_block(SHA2_256);
       nerd_sha_hal_wait_idle();
       sha_ll_load(SHA2_256);
       nerd_sha_hal_wait_idle();
 
-      REG_WRITE(SHA_TEXT_BASE + 8 * 4, 0x00000080);
-      REG_WRITE(SHA_TEXT_BASE + 15 * 4, 0x00010000);
-      for (int i = 9; i < 15; i++) {
-        REG_WRITE(SHA_TEXT_BASE + i * 4, 0);
-      }
+      // 2nd SHA-256 block: SHA_H already holds 1st-block digest; SHA_TEXT[9..14] remain 0.
+      REG_WRITE(SHA_TEXT_BASE + 8 * 4, 0x00000080U);
+      REG_WRITE(SHA_TEXT_BASE + 15 * 4, 0x00010000U);  // 256 bits (32 bytes) in LE register format
 
       sha_ll_start_block(SHA2_256);
       nerd_sha_hal_wait_idle();

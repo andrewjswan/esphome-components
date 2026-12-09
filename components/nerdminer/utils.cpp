@@ -77,8 +77,8 @@ std::string pool_read_until(esphome::socket::Socket *sock, char terminator) {
         return result;
       result += c;
     } else if (res < 0) {
-      if (errno == EAGAIN || errno == EWOULDBLOCK) {
-        yield();
+      if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) {
+        vTaskDelay(1);
         continue;
       }
       break;
@@ -107,7 +107,7 @@ ssize_t pool_send(esphome::socket::Socket *sock, const std::string &data) {
       start_time = millis();
     } else if (sent < 0) {
       if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINPROGRESS) {
-        yield();
+        vTaskDelay(1);
         if (millis() - start_time > 1500) {
           ESP_LOGD(TAG, "Send: Timeout (Socket buffer full)");
           return -1;

@@ -208,9 +208,7 @@ bool tx_mining_submit(esphome::socket::Socket *client, const mining_subscribe &m
            "{\"id\": %lu, \"method\": \"mining.submit\", \"params\": [\"%s\",\"%s\",\"%s\",\"%s\",\"%08lx\"]}\n", id,
            mWorker.wName, mJob.job_id.c_str(), mWorker.extranonce2.c_str(), mJob.ntime.c_str(), nonce);
   ESP_LOGD(TAG, " Sending: %s", payload);
-  pool_send(client, std::string(payload));
-
-  return true;
+  return pool_send(client, std::string(payload)) > 0;
 }
 
 bool parse_mining_set_difficulty(const std::string &line, double &difficulty) {

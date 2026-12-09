@@ -333,7 +333,13 @@ void runStratumWorker(void *name) {
         s_submit_queue.pop_front();
       }
 
-      tx_mining_submit(client.get(), sub.worker, sub.job, sub.nonce, submit_id);
+      if (!tx_mining_submit(client.get(), sub.worker, sub.job, sub.nonce, submit_id)) {
+        ESP_LOGW(TAG, "Failed to submit share, reconnecting...");
+        pool_close(client);
+        is_subscribed = false;
+        mMonitor.NerdStatus = NM_Connecting;
+        break;
+      }
       ESP_LOGD(TAG, " - Current diff: %f", sub.diff);
       ESP_LOGD(TAG, " - Pool diff: %f", current_pool_difficulty);
 

@@ -1,5 +1,55 @@
 # Changelog
 
+## [2026.12.1](https://github.com/andrewjswan/esphome-components/compare/2026.11.1...2026.12.1) - 2026-12-14
+
+### What's Changed
+
+- Nerdminer: Skip constant-zero SHA_TEXT writes in ESP32-S2/S3/C3 hw miner loop @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/131)
+- Switch `music_leds` test from `neopixel` to `rmt_led_strip` @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/121)
+- Revert "Switch to `mkdocs-document-dates` (#117)" @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/118)
+
+### 🚀 Features
+
+- Nerdminer: Reconnect on Stratum share send failure and improve socket I/O yielding @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/132)
+
+### 🔮 Music Leds
+
+- MusicLeds: Fix compilation with latest ESPHome @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/124)
+
+### ⛏️ Nerdminer
+
+- Nerdminer: Reconnect on Stratum share send failure and improve socket I/O yielding @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/132)
+- Nerdminer: Fix standalone header includes for ESP-IDF builds @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/130)
+- Nerdminer: Add non-polling pipelined HW SHA-256d engine (v2) and Xtensa SW prefilter @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/127)
+- Nerdminer: Add pipelined SHA-256 assembly and optimize dual-core mining @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/125)
+- Nerdminer: Fixes @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/123)
+- Nerdminer: ESPHome 2026.11.0 Fix @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/120)
+
+### ↔️ WebSocket
+
+- WebSocket Client: Ruff Lint @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/126)
+- WebSocket: Socket Consumption API @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/119)
+
+### 🐛 Bug Fixes
+
+- Nerdminer: Reconnect on Stratum share send failure and improve socket I/O yielding @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/132)
+- Nerdminer: Fixes @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/123)
+- MusicLeds: Fix compilation with latest ESPHome @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/124)
+- Nerdminer: ESPHome 2026.11.0 Fix @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/122)
+- Nerdminer: ESPHome 2026.11.0 Fix @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/120)
+
+### 🧰 Maintenance
+
+- Switch to `mkdocs-document-dates` @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/117)
+
+### 🤝 Support
+
+If you like the project, you can support it with a star ⭐ on GitHub.
+
+### ✨ Changelog
+
+**Full Changelog**: https://github.com/andrewjswan/esphome-components/compare/2026.11.1...2026.12.1
+
 ## [2026.11.1](https://github.com/andrewjswan/esphome-components/compare/2026.5.1...2026.11.1) - 2026-11-17
 
 ### What's Changed
@@ -42,13 +92,13 @@
 
 ### 🧰 Maintenance
 
-- DEP: Bump github/issue-labeler from 3.4 to 3.5 @[dependabot[bot]](https://github.com/apps/dependabot) (https://github.com/andrewjswan/esphome-components/pull/113)
-- DEP: Bump actions/setup-python from 6 to 7 @[dependabot[bot]](https://github.com/apps/dependabot) (https://github.com/andrewjswan/esphome-components/pull/111)
-- DEP: Bump actions/checkout from 6 to 7 @[dependabot[bot]](https://github.com/apps/dependabot) (https://github.com/andrewjswan/esphome-components/pull/108)
+- DEP: Bump github/issue-labeler from 3.4 to 3.5 @[dependabot\[bot\]](https://github.com/apps/dependabot) (https://github.com/andrewjswan/esphome-components/pull/113)
+- DEP: Bump actions/setup-python from 6 to 7 @[dependabot\[bot\]](https://github.com/apps/dependabot) (https://github.com/andrewjswan/esphome-components/pull/111)
+- DEP: Bump actions/checkout from 6 to 7 @[dependabot\[bot\]](https://github.com/apps/dependabot) (https://github.com/andrewjswan/esphome-components/pull/108)
 - Fastled Helper: Bump `FastLED` to `3.10.3` @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/100)
 - Add `CHANGELOG` @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/104)
 - Add `labeler` action @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/102)
-- DEP: Bump strumwolf/delete-deployment-environment from 3 to 4 @[dependabot[bot]](https://github.com/apps/dependabot) (https://github.com/andrewjswan/esphome-components/pull/101)
+- DEP: Bump strumwolf/delete-deployment-environment from 3 to 4 @[dependabot\[bot\]](https://github.com/apps/dependabot) (https://github.com/andrewjswan/esphome-components/pull/101)
 
 ### 🤝 Support
 
@@ -82,10 +132,10 @@ If you like the project, you can support it with a star ⭐ on GitHub.
 
 ### 🧰 Maintenance
 
-* DEP: Bump geekyeggo/delete-artifact from 5 to 6 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/91)
-* DEP: Bump actions/deploy-pages from 4 to 5 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/94)
-* DEP: Bump actions/configure-pages from 5 to 6 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/93)
-* DEP: Bump actions/upload-pages-artifact from 4 to 5 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/96)
+* DEP: Bump geekyeggo/delete-artifact from 5 to 6 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/91)
+* DEP: Bump actions/deploy-pages from 4 to 5 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/94)
+* DEP: Bump actions/configure-pages from 5 to 6 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/93)
+* DEP: Bump actions/upload-pages-artifact from 4 to 5 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/96)
 
 ## [2026.3.3](https://github.com/andrewjswan/esphome-components/compare/2026.3.1...2026.3.3) - 2026-03-09
 
@@ -137,7 +187,7 @@ If you like the project, you can support it with a star ⭐ on GitHub.
 
 ### 🧰 Maintenance
 
-* DEP: Bump actions/checkout from 5 to 6 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/69)
+* DEP: Bump actions/checkout from 5 to 6 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/69)
 
 ## [2025.10.1](https://github.com/andrewjswan/esphome-components/compare/2025.9.1...2025.10.1) - 2025-10-17
 
@@ -205,35 +255,35 @@ If you like the project, you can support it with a star ⭐ on GitHub.
 
 ### 🧰 Maintenance
 
-* DEP: Bump esphome/build-action from 3 to 4 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/2)
+* DEP: Bump esphome/build-action from 3 to 4 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/2)
 * DEP: Bump esphome/build-action from 3 to 4 by @andrewjswan in (https://github.com/andrewjswan/esphome-components/pull/3)
-* PIP: Bump ruff from 0.6.3 to 0.6.8 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/7)
-* PIP: Update pip requirement from <24.2,>=21.0 to >=21.0,<24.3 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/8)
-* PIP: Bump ruff from 0.6.8 to 0.6.9 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/9)
-* PIP: Bump ruff from 0.6.9 to 0.7.0 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/10)
-* PIP: Bump ruff from 0.7.0 to 0.7.1 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/11)
-* PIP: Update pip requirement from <24.3,>=21.0 to >=21.0,<24.4 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/12)
-* PIP: Bump ruff from 0.7.1 to 0.7.2 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/13)
-* PIP: Bump ruff from 0.7.2 to 0.7.3 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/14)
-* PIP: Bump ruff from 0.7.3 to 0.7.4 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/15)
-* PIP: Bump ruff from 0.7.4 to 0.8.0 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/17)
-* PIP: Bump ruff from 0.8.0 to 0.8.1 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/18)
-* PIP: Bump ruff from 0.8.1 to 0.8.2 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/19)
-* PIP: Bump ruff from 0.8.2 to 0.8.3 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/20)
-* PIP: Bump ruff from 0.8.3 to 0.8.4 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/21)
-* PIP: Bump ruff from 0.8.4 to 0.8.6 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/22)
-* PIP: Bump ruff from 0.8.6 to 0.9.1 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/23)
-* DEP: Bump esphome/build-action from 4 to 6 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/24)
-* PIP: Bump ruff from 0.9.1 to 0.9.2 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/25)
-* PIP: Bump ruff from 0.9.2 to 0.9.3 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/27)
-* PIP: Update pip requirement from <24.4,>=21.0 to >=21.0,<25.1 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/26)
-* PIP: Bump ruff from 0.9.3 to 0.9.4 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/32)
-* PIP: Bump ruff from 0.9.4 to 0.9.6 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/33)
-* PIP: Bump ruff from 0.9.6 to 0.9.7 in /.github by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/37)
-* DEP: Bump esphome/build-action from 6 to 7 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/40)
-* DEP: Bump actions/checkout from 4 to 5 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/49)
-* DEP: Bump actions/upload-pages-artifact from 3 to 4 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/52)
-* DEP: Bump actions/setup-python from 5 to 6 by @dependabot[bot] in (https://github.com/andrewjswan/esphome-components/pull/57)
+* PIP: Bump ruff from 0.6.3 to 0.6.8 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/7)
+* PIP: Update pip requirement from \<24.2,>=21.0 to >=21.0,\<24.3 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/8)
+* PIP: Bump ruff from 0.6.8 to 0.6.9 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/9)
+* PIP: Bump ruff from 0.6.9 to 0.7.0 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/10)
+* PIP: Bump ruff from 0.7.0 to 0.7.1 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/11)
+* PIP: Update pip requirement from \<24.3,>=21.0 to >=21.0,\<24.4 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/12)
+* PIP: Bump ruff from 0.7.1 to 0.7.2 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/13)
+* PIP: Bump ruff from 0.7.2 to 0.7.3 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/14)
+* PIP: Bump ruff from 0.7.3 to 0.7.4 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/15)
+* PIP: Bump ruff from 0.7.4 to 0.8.0 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/17)
+* PIP: Bump ruff from 0.8.0 to 0.8.1 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/18)
+* PIP: Bump ruff from 0.8.1 to 0.8.2 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/19)
+* PIP: Bump ruff from 0.8.2 to 0.8.3 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/20)
+* PIP: Bump ruff from 0.8.3 to 0.8.4 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/21)
+* PIP: Bump ruff from 0.8.4 to 0.8.6 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/22)
+* PIP: Bump ruff from 0.8.6 to 0.9.1 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/23)
+* DEP: Bump esphome/build-action from 4 to 6 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/24)
+* PIP: Bump ruff from 0.9.1 to 0.9.2 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/25)
+* PIP: Bump ruff from 0.9.2 to 0.9.3 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/27)
+* PIP: Update pip requirement from \<24.4,>=21.0 to >=21.0,\<25.1 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/26)
+* PIP: Bump ruff from 0.9.3 to 0.9.4 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/32)
+* PIP: Bump ruff from 0.9.4 to 0.9.6 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/33)
+* PIP: Bump ruff from 0.9.6 to 0.9.7 in /.github by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/37)
+* DEP: Bump esphome/build-action from 6 to 7 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/40)
+* DEP: Bump actions/checkout from 4 to 5 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/49)
+* DEP: Bump actions/upload-pages-artifact from 3 to 4 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/52)
+* DEP: Bump actions/setup-python from 5 to 6 by @dependabot\[bot\] in (https://github.com/andrewjswan/esphome-components/pull/57)
 
 ### ✨ Changelog
 

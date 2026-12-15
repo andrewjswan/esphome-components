@@ -28,13 +28,9 @@ void ShadowBase::start() {
 
   this->stop_requested_.store(false, std::memory_order_release);
 
-  BaseType_t res = xTaskCreatePinnedToCore(ShadowBase::shadow_function,
-                                           TAG,
-                                           this->stack_size_,
-                                           static_cast<void *>(this),
-                                           this->shadow_priority_,
-                                           &this->shadow_handle_,
-                                           tskNO_AFFINITY);
+  BaseType_t res =
+      xTaskCreatePinnedToCore(ShadowBase::shadow_function, TAG, this->stack_size_, static_cast<void *>(this),
+                              this->shadow_priority_, &this->shadow_handle_, tskNO_AFFINITY);
 
   if (res != pdPASS) {
     this->shadow_handle_ = nullptr;

@@ -2,10 +2,10 @@
 
 import logging
 
-from esphome import automation
 import esphome.codegen as cg
-from esphome.components import ota
 import esphome.config_validation as cv
+from esphome import automation
+from esphome.components import ota
 from esphome.const import (
     CONF_ID,
     CONF_INTERVAL,
@@ -15,11 +15,11 @@ from esphome.const import (
     CONF_THEN,
 )
 from esphome.core import CORE
+from esphome.types import ConfigType
 
 _LOGGER = logging.getLogger(__name__)
 
 CODEOWNERS = ["@andrewjswan"]
-
 MULTI_CONF = True
 
 CONF_RETURN_TYPE = "return_type"
@@ -42,30 +42,33 @@ TYPE_TRANSLATIONS = {
 }
 
 
-def validate_return_type(value):
-    value = cv.string_strict(value)
-    if value in TYPE_TRANSLATIONS:
-        return value
-    return value
+def validate_return_type(value: str) -> str:
+    """Validate the return_type option."""
+    return cv.string_strict(value)
 
 
-def validate_shadow_config(config):
+def validate_shadow_config(config: ConfigType) -> ConfigType:
+    """Validate platform and return_type requirements."""
     if not CORE.is_esp32:
-        raise cv.Invalid("The shadow component is only supported on ESP32.")
+        msg = "The shadow component is only supported on ESP32."
+        raise cv.Invalid(msg)
     ret_type = config.get(CONF_RETURN_TYPE, "void")
     if ret_type != "void" and CONF_THEN not in config:
+        msg = f"'{CONF_RETURN_TYPE}' cannot be set when '{CONF_THEN}' is omitted."
         raise cv.Invalid(
-            f"'{CONF_RETURN_TYPE}' cannot be set when '{CONF_THEN}' is omitted.",
+            msg,
             path=[CONF_RETURN_TYPE],
         )
     return config
 
 
-def assign_declare_id(config):
+def assign_declare_id(config: ConfigType) -> ConfigType:
+    """Declare component ID with template argument if return_type is set."""
     config = config.copy()
     ret_type_str = config.get(CONF_RETURN_TYPE, "void")
     cpp_type = TYPE_TRANSLATIONS.get(
-        ret_type_str, cg.esphome_ns.namespace(ret_type_str)
+        ret_type_str,
+        cg.esphome_ns.namespace(ret_type_str),
     )
     template_args = cg.TemplateArguments(cpp_type) if ret_type_str != "void" else None
     cls = SHADOW_.template(template_args) if template_args is not None else SHADOW_
@@ -94,11 +97,12 @@ CONFIG_SCHEMA = cv.All(
 )
 
 
-async def to_code(config) -> None:
+async def to_code(config: ConfigType) -> None:
     """Code generation entry point."""
     ret_type_str = config.get(CONF_RETURN_TYPE, "void")
     cpp_type = TYPE_TRANSLATIONS.get(
-        ret_type_str, cg.esphome_ns.namespace(ret_type_str)
+        ret_type_str,
+        cg.esphome_ns.namespace(ret_type_str),
     )
 
     if ret_type_str == "void":
@@ -128,7 +132,9 @@ async def to_code(config) -> None:
 
     if CONF_THEN in config:
         await automation.build_automation(
-            var.get_then_trigger(), trigger_args, config[CONF_THEN]
+            var.get_then_trigger(),
+            trigger_args,
+            config[CONF_THEN],
         )
 
     await cg.register_component(var, config)

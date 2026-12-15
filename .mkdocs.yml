@@ -97,6 +97,7 @@ nav:
       - Shadow: shadow.md
       - Fastled Helper: fastled-helper.md
       - WebSocket Client: websocket_client.md
+      - UDP Relay: udp_relay.md
       - NerdMiner: nerdminer.md
       - Music Leds | Sound Reactive: music-leds.md
   - Additionals: additionals.md

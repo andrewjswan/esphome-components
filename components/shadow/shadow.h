@@ -66,6 +66,9 @@ template<typename T = void> class Shadow final : public ShadowBase {
   using WorkFn = std::function<void(const std::atomic<bool> &)>;
 
   void set_work_lambda(WorkFn &&fn) { this->work_lambda_ = std::move(fn); }
+  void set_work_lambda(std::function<void()> &&fn) {
+    this->work_lambda_ = [f = std::move(fn)](const std::atomic<bool> & /*stop_requested*/) { f(); };
+  }
 
   Trigger<> *get_then_trigger() {
     this->has_then_ = true;
@@ -110,6 +113,9 @@ class Shadow<T> final : public ShadowBase {
   using WorkFn = std::function<std::optional<T>(const std::atomic<bool> &)>;
 
   void set_work_lambda(WorkFn &&fn) { this->work_lambda_ = std::move(fn); }
+  void set_work_lambda(std::function<std::optional<T>()> &&fn) {
+    this->work_lambda_ = [f = std::move(fn)](const std::atomic<bool> & /*stop_requested*/) { return f(); };
+  }
 
   Trigger<T> *get_then_trigger() { return &this->then_trigger_; }
 

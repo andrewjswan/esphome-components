@@ -1,0 +1,12 @@
+# UDP Relay component test with ESP-IDF framework
+substitutions:
+  device: "udp_relay-esp-idf"
+  name: "udp-relay-esp-idf"
+  friendly_name: "UDP Relay ESP-IDF Test"
+  project_name: "ajs.udp-relay-test"
+  comment: "ESPHome UDP Relay Component Test (ESP-IDF)"
+
+packages:
+  base: !include common/base.yaml
+  framework: !include common/esp-idf.yaml
+  component: !include components/udp_relay.yaml

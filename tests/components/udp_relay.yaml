@@ -1,0 +1,15 @@
+# UDP Relay component test configuration
+
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components: [udp_relay]
+
+udp_relay:
+  - id: test_udp_relay_1
+    port: 30000
+    device_ip: 192.168.155.55
+  - id: test_udp_relay_2
+    port: 30001
+    device_ip: 192.168.155.57

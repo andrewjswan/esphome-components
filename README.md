@@ -11,15 +11,16 @@
 External components for ESPHome
 
 - [Matrix Lamp](https://andrewjswan.github.io/esphome-components/matrix-lamp/)
+- [Pixel-Clock](https://andrewjswan.github.io/pixel-clock/)
+- [Duco / Duino Miner](https://andrewjswan.github.io/duco-miner/)
 - [Shadow](https://andrewjswan.github.io/esphome-components/shadow/)
 - [Fastled Helper](https://andrewjswan.github.io/esphome-components/fastled-helper/)
 - [NerdMiner](https://andrewjswan.github.io/esphome-components/nerdminer/)
 - [Music Leds / Sound Reactive](https://andrewjswan.github.io/esphome-components/music-leds/)
 - [WebSocket Client](https://andrewjswan.github.io/esphome-components/websocket_client/)
+- [UDP Relay](https://andrewjswan.github.io/esphome-components/udp_relay/)
 - [CUBIC CM1106 Single Beam NDIR CO2 Sensor Module](https://esphome.io/components/sensor/cm1106.html)
 - [CUBIC PM2005/PM2105 Laser Particle Sensor Module](https://esphome.io/components/sensor/pm2005.html)
-- [Duco / Duino Miner](https://andrewjswan.github.io/duco-miner/)
-- [Pixel-Clock](https://andrewjswan.github.io/pixel-clock/)
 
 ## 🤝 Support
 If you like the project, you can support it with a star ⭐ on GitHub.

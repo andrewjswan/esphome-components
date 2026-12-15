@@ -104,7 +104,7 @@ template<typename T = void> class Shadow final : public ShadowBase {
 
 // Specialization for typed return value std::optional<T> passed to 'then' trigger
 template<typename T>
-requires(!std::is_void_v<T>)
+  requires(!std::is_void_v<T>)
 class Shadow<T> final : public ShadowBase {
  public:
   using WorkFn = std::function<std::optional<T>(const std::atomic<bool> &)>;

@@ -27,4 +27,3 @@ class UDPRelay : public Component {
 };
 
 }  // namespace esphome::udp_relay
-

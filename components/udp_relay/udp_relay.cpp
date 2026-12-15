@@ -66,7 +66,7 @@ void UDPRelay::loop() {
         continue;
       }
       ESP_LOGD(TAG, "Relaying %d bytes from %s:%u to %s:%u",
-               (int) len, this->device_ip_.c_str(), this->port_, 
+               (int) len, this->device_ip_.c_str(), this->port_,
                inet_ntoa(this->last_client_.sin_addr), ntohs(this->last_client_.sin_port));
       sendto(this->sock_, buf, len, 0,
              (struct sockaddr *) &this->last_client_, sizeof(this->last_client_));

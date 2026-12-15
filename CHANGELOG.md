@@ -1,5 +1,21 @@
 # Changelog
 
+## [2026.12.3](https://github.com/andrewjswan/esphome-components/compare/2026.12.1...2026.12.3) - 2026-12-15
+
+### What's Changed
+
+### 🔁 UDP Relay
+
+- Add `UDP Relay` component for cross-subnet and broadcast UDP forwarding @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/133)
+
+### 🤝 Support
+
+If you like the project, you can support it with a star ⭐ on GitHub.
+
+### ✨ Changelog
+
+**Full Changelog**: https://github.com/andrewjswan/esphome-components/compare/2026.12.1...2026.12.3
+
 ## [2026.12.1](https://github.com/andrewjswan/esphome-components/compare/2026.11.1...2026.12.1) - 2026-12-14
 
 ### What's Changed

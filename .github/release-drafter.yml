@@ -29,6 +29,9 @@ categories:
   - title: ↔️ WebSocket
     labels:
       - Websocket
+  - title: 🔁 UDP Relay
+    labels:
+      - udp relay
   - title: 🐛 Bug Fixes
     labels:
       - fix

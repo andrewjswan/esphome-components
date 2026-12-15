@@ -22,7 +22,7 @@ class UDPRelay : public Component {
   uint16_t port_{30000};
   std::string device_ip_;
   uint32_t device_addr_{0};
-  struct sockaddr_in last_client_ {};
+  struct sockaddr_in last_client_{};
   bool has_client_{false};
 };
 

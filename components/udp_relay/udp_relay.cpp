@@ -27,7 +27,7 @@ void UDPRelay::setup() {
   fcntl(this->sock_, F_SETFL, flags | O_NONBLOCK);
 
   struct sockaddr_in bind_addr{};
-  
+
   bind_addr.sin_family = AF_INET;
   bind_addr.sin_addr.s_addr = htonl(INADDR_ANY);
   bind_addr.sin_port = htons(this->port_);

@@ -1,89 +1,90 @@
 #include "shadow.h"
-#include "esphome/core/log.h"
 
 namespace esphome::shadow {
 
-void Shadow::setup() {
+void ShadowBase::setup() {
   ESP_LOGCONFIG(TAG, "Setting up shadow...");
+  this->disable_loop();
 
 #ifdef USE_OTA_STATE_LISTENER
   ota::get_global_ota_callback()->add_global_state_listener(this);
 #endif
 
   this->start();
-}  // setup()
+}
 
 #ifdef USE_OTA_STATE_LISTENER
-void Shadow::on_ota_global_state(ota::OTAState state, float progress, uint8_t error, ota::OTAComponent *comp) {
+void ShadowBase::on_ota_global_state(ota::OTAState state, float progress, uint8_t error, ota::OTAComponent *comp) {
   if (state == ota::OTA_STARTED) {
     this->stop();
   }
 }
 #endif
 
-void Shadow::start() {
-  xTaskCreatePinnedToCore(Shadow::shadow_function,  // Function to implement the task
-                          TAG,                      // Name of the task
-                          8192,                     // Stack size in words
-                          (void *) this,            // Task input parameter
-                          this->shadow_priority_,   // Priority of the task
-                          &shadow_handle,           // Task handle
-                          tskNO_AFFINITY);          // Core
-
-  ESP_LOGCONFIG(TAG, "Running script in shadow...");
-}  // start()
-
-void Shadow::shadow_function(void *params) {
-  Shadow *this_task = (Shadow *) params;
-
-  if (this_task->startup_delay_ > 0) {
-    vTaskDelay(pdMS_TO_TICKS(this_task->startup_delay_ * 1000));
-  }
-  this_task->execute_script();
-
-  for (;;) {
-    vTaskDelay(pdMS_TO_TICKS(this_task->shadow_interval_ * 1000));
-    this_task->execute_script();
-  }  // for(;;)
-
-  vTaskDelete(NULL);
-}  // shadow_function()
-
-void Shadow::execute_script() {
-  if (this->script == nullptr) {
-    ESP_LOGE(TAG, "The script came out of the shadow. Skip.");
+void ShadowBase::start() {
+  if (this->shadow_handle_ != nullptr) {
     return;
   }
 
-  if (this->script->is_running()) {
-    ESP_LOGD(TAG, "The script already running in shadow. Skip.");
+  this->stop_requested_.store(false, std::memory_order_release);
+
+  BaseType_t res = xTaskCreatePinnedToCore(ShadowBase::shadow_function,
+                                           TAG,
+                                           this->stack_size_,
+                                           static_cast<void *>(this),
+                                           this->shadow_priority_,
+                                           &this->shadow_handle_,
+                                           tskNO_AFFINITY);
+
+  if (res != pdPASS) {
+    this->shadow_handle_ = nullptr;
+    ESP_LOGE(TAG, "Failed to create shadow task");
+    this->mark_failed();
     return;
   }
 
-  this->script->execute();
+  ESP_LOGCONFIG(TAG, "Shadow task started");
 }
 
-void Shadow::stop() {
-  if (this->script != nullptr && this->script->is_running()) {
-    this->script->stop();
+void ShadowBase::shadow_function(void *params) {
+  auto *this_task = static_cast<ShadowBase *>(params);
+
+  if (this_task->startup_delay_ > 0) {
+    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(this_task->startup_delay_ * 1000));
   }
 
-  vTaskDelete(shadow_handle);
-  shadow_handle = nullptr;
+  while (!this_task->stop_requested_.load(std::memory_order_acquire)) {
+    this_task->execute_work(this_task->stop_requested_);
 
-  ESP_LOGCONFIG(TAG, "Everyone came out of the shadow.");
-}  // stop()
+    if (this_task->stop_requested_.load(std::memory_order_acquire)) {
+      break;
+    }
 
-void Shadow::set_script(script::Script<> *script) {
-  this->script = script;
-  ESP_LOGCONFIG(TAG, "Add script in the shadow...");
-}  // set_script()
+    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(this_task->shadow_interval_ * 1000));
+  }
 
-void Shadow::dump_config() {
+  this_task->shadow_handle_ = nullptr;
+  ESP_LOGD(TAG, "Shadow task exited cleanly");
+  vTaskDelete(nullptr);
+}
+
+void ShadowBase::stop() {
+  this->stop_requested_.store(true, std::memory_order_release);
+  this->disable_loop();
+
+  if (this->shadow_handle_ != nullptr) {
+    xTaskNotifyGive(this->shadow_handle_);
+  }
+
+  ESP_LOGCONFIG(TAG, "Stopping shadow task...");
+}
+
+void ShadowBase::dump_config() {
   ESP_LOGCONFIG(TAG, "Shadow version: %s", SHADOW_VERSION);
-  ESP_LOGCONFIG(TAG, " Startup delay: %ds", this->startup_delay_);
-  ESP_LOGCONFIG(TAG, "      Interval: %ds", this->shadow_interval_);
-  ESP_LOGCONFIG(TAG, "      Proirity: %d", this->shadow_priority_);
-}  // dump_config()
+  ESP_LOGCONFIG(TAG, "  Startup delay: %us", this->startup_delay_);
+  ESP_LOGCONFIG(TAG, "       Interval: %us", this->shadow_interval_);
+  ESP_LOGCONFIG(TAG, "       Priority: %u", this->shadow_priority_);
+  ESP_LOGCONFIG(TAG, "     Stack size: %u", this->stack_size_);
+}
 
 }  // namespace esphome::shadow

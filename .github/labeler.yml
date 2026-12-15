@@ -17,13 +17,19 @@ help wanted:
   - '/(\s|^)(help|need|info)(:|\s|$)/i'
 
 fastled helper:
-  - '/(\s|^)(svitlobot)(:|\s|$)/i'
+  - '/(\s|^)(fastled(-|\s|_)helper)(:|\s|$)/i'
 
 misic leds:
-  - '/(\s|^)(healthcheck)(:|\s|$)/i'
+  - '/(\s|^)(music(-|\s|_)leds)(:|\s|$)/i'
 
 nerdminer:
-  - '/(\s|^)(custom(-|\s|_)url)(:|\s|$)/i'
+  - '/(\s|^)(nerdminer)(:|\s|$)/i'
 
 shadow:
-  - '/(\s|^)(all-in-one|aio)(:|\s|$)/i'
+  - '/(\s|^)(shadow)(:|\s|$)/i'
+
+Websocket:
+  - '/(\s|^)(websocket)(:|\s|$)/i'
+
+udp relay:
+  - '/(\s|^)(udp(-|\s|_)relay)(:|\s|$)/i'

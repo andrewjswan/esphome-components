@@ -2,20 +2,28 @@
 
 import logging
 
+from esphome import automation
 import esphome.codegen as cg
+from esphome.components import ota
 import esphome.config_validation as cv
-from esphome.components import ota, script
-from esphome.const import CONF_ID, CONF_INTERVAL, CONF_PRIORITY, CONF_STARTUP_DELAY
+from esphome.const import (
+    CONF_ID,
+    CONF_INTERVAL,
+    CONF_LAMBDA,
+    CONF_PRIORITY,
+    CONF_STARTUP_DELAY,
+    CONF_THEN,
+)
+from esphome.core import CORE
 
 _LOGGER = logging.getLogger(__name__)
 
 CODEOWNERS = ["@andrewjswan"]
 
-DEPENDENCIES = ["script"]
-
-AUTO_LOAD = ["shadow"]
-
 MULTI_CONF = True
+
+CONF_RETURN_TYPE = "return_type"
+CONF_STACK_SIZE = "stack_size"
 
 logging.info("Load Shadow component https://github.com/andrewjswan/esphome-components")
 logging.info("If you like the Shadow component, you can support it with a star â­ on GitHub.")
@@ -23,37 +31,104 @@ logging.info("If you like the Shadow component, you can support it with a star â
 shadow_ns = cg.esphome_ns.namespace("shadow")
 SHADOW_ = shadow_ns.class_("Shadow", cg.Component)
 
-CONF_SCRIPT_ID = "script_id"
+TYPE_TRANSLATIONS = {
+    "void": cg.void,
+    "string": cg.std_string,
+    "std::string": cg.std_string,
+    "bool": cg.bool_,
+    "boolean": cg.bool_,
+    "int": cg.int_,
+    "float": cg.float_,
+}
+
+
+def validate_return_type(value):
+    value = cv.string_strict(value)
+    if value in TYPE_TRANSLATIONS:
+        return value
+    return value
+
+
+def validate_shadow_config(config):
+    if not CORE.is_esp32:
+        raise cv.Invalid("The shadow component is only supported on ESP32.")
+    ret_type = config.get(CONF_RETURN_TYPE, "void")
+    if ret_type != "void" and CONF_THEN not in config:
+        raise cv.Invalid(
+            f"'{CONF_RETURN_TYPE}' cannot be set when '{CONF_THEN}' is omitted.",
+            path=[CONF_RETURN_TYPE],
+        )
+    return config
+
+
+def assign_declare_id(config):
+    config = config.copy()
+    ret_type_str = config.get(CONF_RETURN_TYPE, "void")
+    cpp_type = TYPE_TRANSLATIONS.get(
+        ret_type_str, cg.esphome_ns.namespace(ret_type_str)
+    )
+    template_args = cg.TemplateArguments(cpp_type) if ret_type_str != "void" else None
+    cls = SHADOW_.template(template_args) if template_args is not None else SHADOW_
+    config[CONF_ID] = cv.declare_id(cls)(config[CONF_ID])
+    return config
+
 
 CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
-            cv.GenerateID(): cv.declare_id(SHADOW_),
+            cv.Required(CONF_ID): cv.string_strict,
             cv.Optional(
                 CONF_STARTUP_DELAY,
                 default="0s",
             ): cv.positive_time_period_seconds,
             cv.Optional(CONF_INTERVAL, default="60s"): cv.positive_time_period_seconds,
             cv.Optional(CONF_PRIORITY, default=1): cv.int_range(1, 10),
-            cv.Required(CONF_SCRIPT_ID): cv.use_id(script),
+            cv.Optional(CONF_STACK_SIZE, default=8192): cv.int_range(min=2048, max=65536),
+            cv.Optional(CONF_RETURN_TYPE, default="void"): validate_return_type,
+            cv.Required(CONF_LAMBDA): cv.lambda_,
+            cv.Optional(CONF_THEN): automation.validate_automation(single=True),
         },
     ).extend(cv.COMPONENT_SCHEMA),
+    validate_shadow_config,
+    assign_declare_id,
 )
 
 
 async def to_code(config) -> None:
     """Code generation entry point."""
-    var = cg.new_Pvariable(config[CONF_ID])
+    ret_type_str = config.get(CONF_RETURN_TYPE, "void")
+    cpp_type = TYPE_TRANSLATIONS.get(
+        ret_type_str, cg.esphome_ns.namespace(ret_type_str)
+    )
+
+    if ret_type_str == "void":
+        var = cg.new_Pvariable(config[CONF_ID])
+        lambda_ret = cg.void
+        trigger_args = []
+    else:
+        var = cg.new_Pvariable(config[CONF_ID], cg.TemplateArguments(cpp_type))
+        lambda_ret = cg.std_ns.class_("optional").template(cpp_type)
+        trigger_args = [(cpp_type, "x")]
 
     cg.add_define("USE_SHADOW")
-
     ota.request_ota_state_listeners()
-
-    shadow_script = await cg.get_variable(config[CONF_SCRIPT_ID])
-    cg.add(var.set_script(shadow_script))
 
     cg.add(var.set_startup_delay(config[CONF_STARTUP_DELAY]))
     cg.add(var.set_shadow_interval(config[CONF_INTERVAL]))
     cg.add(var.set_shadow_priority(config[CONF_PRIORITY]))
+    cg.add(var.set_stack_size(config[CONF_STACK_SIZE]))
+
+    stop_param = [(cg.RawExpression("const std::atomic<bool> &"), "stop_requested")]
+    work_lambda = await cg.process_lambda(
+        config[CONF_LAMBDA],
+        stop_param,
+        return_type=lambda_ret,
+    )
+    cg.add(var.set_work_lambda(work_lambda))
+
+    if CONF_THEN in config:
+        await automation.build_automation(
+            var.get_then_trigger(), trigger_args, config[CONF_THEN]
+        )
 
     await cg.register_component(var, config)

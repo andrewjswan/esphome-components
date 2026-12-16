@@ -53,8 +53,8 @@ void Marstek::update() {
   dst_addr.sin_addr.s_addr = this->target_addr_;
   dst_addr.sin_port = htons(this->port_);
 
-  ssize_t sent = sendto(this->sock_, QUERY_PAYLOAD, strlen(QUERY_PAYLOAD), 0,
-                        (struct sockaddr *) &dst_addr, sizeof(dst_addr));
+  ssize_t sent =
+      sendto(this->sock_, QUERY_PAYLOAD, strlen(QUERY_PAYLOAD), 0, (struct sockaddr *) &dst_addr, sizeof(dst_addr));
   if (sent < 0) {
     ESP_LOGW(TAG, "Failed to send ES.GetStatus query");
   }
@@ -71,8 +71,7 @@ void Marstek::loop() {
 
   while (true) {
     addr_len = sizeof(src_addr);
-    ssize_t len = recvfrom(this->sock_, buf, sizeof(buf) - 1, 0,
-                           (struct sockaddr *) &src_addr, &addr_len);
+    ssize_t len = recvfrom(this->sock_, buf, sizeof(buf) - 1, 0, (struct sockaddr *) &src_addr, &addr_len);
     if (len <= 0) {
       break;
     }

@@ -127,7 +127,7 @@ void Marstek::parse_response_(const char *data, size_t len) {
 }
 
 void Marstek::dump_config() {
-  ESP_LOGCONFIG(TAG, "Marstek:");
+  ESP_LOGCONFIG(TAG, "Marstek version: %s", MARSTEK_VERSION);
   ESP_LOGCONFIG(TAG, "  IP Address: %s", this->ip_address_.c_str());
   ESP_LOGCONFIG(TAG, "  Port: %u", this->port_);
   LOG_UPDATE_INTERVAL(this);

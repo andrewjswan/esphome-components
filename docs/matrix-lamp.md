@@ -1,4 +1,4 @@
-## Matrix Lamp
+## Matrix Lamp Component
 
 [![esp32_arduino](https://img.shields.io/badge/ESP32-Arduino-darkcyan.svg)](https://esphome.io/)
 

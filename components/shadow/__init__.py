@@ -70,9 +70,12 @@ def assign_declare_id(config: ConfigType) -> ConfigType:
         ret_type_str,
         cg.esphome_ns.namespace(ret_type_str),
     )
-    template_args = cg.TemplateArguments(cpp_type) if ret_type_str != "void" else None
-    cls = SHADOW_.template(template_args) if template_args is not None else SHADOW_
-    config[CONF_ID] = cv.declare_id(cls)(config[CONF_ID])
+    template_args = (
+        cg.TemplateArguments(cpp_type)
+        if ret_type_str != "void"
+        else cg.TemplateArguments()
+    )
+    config[CONF_ID] = cv.declare_id(SHADOW_.template(template_args))(config[CONF_ID])
     return config
 
 
@@ -105,12 +108,11 @@ async def to_code(config: ConfigType) -> None:
         cg.esphome_ns.namespace(ret_type_str),
     )
 
+    var = cg.new_Pvariable(config[CONF_ID])
     if ret_type_str == "void":
-        var = cg.new_Pvariable(config[CONF_ID])
         lambda_ret = cg.void
         trigger_args = []
     else:
-        var = cg.new_Pvariable(config[CONF_ID], cg.TemplateArguments(cpp_type))
         lambda_ret = cg.std_ns.class_("optional").template(cpp_type)
         trigger_args = [(cpp_type, "x")]
 

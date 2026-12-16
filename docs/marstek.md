@@ -49,6 +49,46 @@ sensor:
 - **update_interval** (*Optional*, Time): Interval between status queries. Defaults to `60s`. Values below `30s` are not recommended to avoid overloading the device's Wi-Fi stack.
 - **id** (*Optional*, ID): Manually specify the ID used for code generation.
 
+### Multiple Instances
+
+Multiple Marstek devices are supported (`MULTI_CONF`), provided each device uses a unique Open API `port` (configured in the Marstek app) and sensors are linked via `marstek_id`:
+
+```yaml
+marstek:
+  - id: marstek_mini
+    ip_address: 192.168.1555.55
+    port: 30000
+    update_interval: 60s
+  - id: marstek_v3
+    ip_address: 192.168.155.57
+    port: 30001
+    update_interval: 60s
+
+binary_sensor:
+  - platform: marstek
+    marstek_id: marstek_mini
+    grid_connected:
+      name: "Marstek Mini Grid Connected"
+  - platform: marstek
+    marstek_id: marstek_v3
+    grid_connected:
+      name: "Marstek V3 Grid Connected"
+
+sensor:
+  - platform: marstek
+    marstek_id: marstek_mini
+    battery_level:
+      name: "Marstek Mini Battery Level"
+    ongrid_power:
+      name: "Marstek Mini On-Grid Power"
+  - platform: marstek
+    marstek_id: marstek_v3
+    battery_level:
+      name: "Marstek V3 Battery Level"
+    ongrid_power:
+      name: "Marstek V3 On-Grid Power"
+```
+
 ### Binary Sensors
 
 - **grid_connected** (*Optional*): Reports `ON` when AC grid power is present (station is drawing power from the grid, or battery is full and not discharging) and `OFF` when running on battery power. All options from [Binary Sensor](https://esphome.io/components/binary_sensor/).

@@ -7,6 +7,9 @@
 
 namespace esphome::udp_relay {
 
+static const char *const UDP_RELAY_VERSION = "2026.12.1";
+static const char *const TAG = "udp_relay";
+
 class UDPRelay : public Component {
  public:
   void set_port(uint16_t port) { this->port_ = port; }

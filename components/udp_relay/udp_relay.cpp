@@ -7,8 +7,6 @@
 
 namespace esphome::udp_relay {
 
-static const char *const TAG = "udp_relay";
-
 void UDPRelay::setup() {
   this->device_addr_ = inet_addr(this->device_ip_.c_str());
 
@@ -84,7 +82,7 @@ void UDPRelay::loop() {
 }
 
 void UDPRelay::dump_config() {
-  ESP_LOGCONFIG(TAG, "UDP Relay:");
+  ESP_LOGCONFIG(TAG, "UDP Relay version: %s", UDP_RELAY_VERSION);
   ESP_LOGCONFIG(TAG, "  Port: %u", this->port_);
   ESP_LOGCONFIG(TAG, "  Device IP: %s", this->device_ip_.c_str());
 }

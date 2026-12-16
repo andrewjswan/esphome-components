@@ -3,10 +3,14 @@
 #include "esphome/core/component.h"
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/sensor/sensor.h"
+
 #include <cstdint>
 #include <string>
 
 namespace esphome::marstek {
+
+static const char *const MARSTEK_VERSION = "2026.12.1";
+static const char *const TAG = "marstek";
 
 class Marstek : public PollingComponent {
  public:

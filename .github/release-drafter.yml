@@ -26,6 +26,9 @@ categories:
   - title: ⛏️ Nerdminer
     labels:
       - nerdminer
+  - title: ⚡ Marstek
+    labels:
+      - marstek
   - title: ↔️ WebSocket
     labels:
       - Websocket

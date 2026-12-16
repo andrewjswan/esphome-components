@@ -1,5 +1,21 @@
 # Changelog
 
+## [2026.12.5](https://github.com/andrewjswan/esphome-components/compare/2026.12.3...2026.12.5) - 2026-12-16
+
+### What's Changed
+
+### 🌑 Shadow
+
+- Shadow: Refactor component to run background lambdas with safe main-loop triggers @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/135)
+
+### 🤝 Support
+
+If you like the project, you can support it with a star ⭐ on GitHub.
+
+### ✨ Changelog
+
+**Full Changelog**: https://github.com/andrewjswan/esphome-components/compare/2026.12.3...2026.12.5
+
 ## [2026.12.3](https://github.com/andrewjswan/esphome-components/compare/2026.12.1...2026.12.3) - 2026-12-15
 
 ### What's Changed

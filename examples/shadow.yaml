@@ -56,16 +56,30 @@ external_components:
     refresh: 60s
 
 script:
-  - id: some_script
+  - id: bg_notify
+    parameters:
+      val: int
     then:
-      - logger.log: "${friendly_name} Script Running..."
-    mode: queued
+      - logger.log:
+          format: "${friendly_name} result: %d"
+          args: ["val"]
 
 shadow:
-  id: esp_shadow
-  script_id: some_script
+  id: bg_worker
   startup_delay: 5s
   interval: 1min
+  return_type: int
+  lambda: |-
+    int sum = 0;
+    for (int i = 0; i < 1000; i++) {
+      if (stop_requested.load()) return std::nullopt;
+      sum += i;
+    }
+    return sum;
+  then:
+    - script.execute:
+        id: bg_notify
+        val: !lambda 'return x;'
 
 sensor:
   - platform: uptime

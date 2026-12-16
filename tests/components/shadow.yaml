@@ -6,18 +6,30 @@ external_components:
     components: [shadow]
 
 script:
-  - id: some_script
+  - id: test_done
+    parameters:
+      res: int
     then:
-      - logger.log: "${friendly_name} Script Running..."
-    mode: queued
+      - logger.log:
+          format: "Worker finished: %d"
+          args: ["res"]
 
 shadow:
-  - id: esp_shadow
-    script_id: some_script
+  - id: worker_plain
     interval: 60s
     priority: 1
+    lambda: |-
+      if (stop_requested.load()) return;
 
-  - id: esp_shadow_next
-    script_id: some_script
+  - id: worker_typed
     interval: 90s
     priority: 3
+    stack_size: 4096
+    return_type: int
+    lambda: |-
+      if (stop_requested.load()) return std::nullopt;
+      return 42;
+    then:
+      - script.execute:
+          id: test_done
+          res: !lambda 'return x;'

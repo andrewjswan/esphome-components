@@ -1,12 +1,13 @@
 #include "marstek.h"
+
 #include "esphome/components/json/json_util.h"
 #include "esphome/core/log.h"
+
 #include <fcntl.h>
 #include <lwip/sockets.h>
 
 namespace esphome::marstek {
 
-static const char *const TAG = "marstek";
 static const char *const QUERY_PAYLOAD = R"({"id":1,"method":"ES.GetStatus","params":{"id":0}})";
 
 void Marstek::setup() {

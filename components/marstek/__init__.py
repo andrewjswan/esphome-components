@@ -3,13 +3,13 @@
 import logging
 
 import esphome.codegen as cg
-from esphome.components import socket
 import esphome.config_validation as cv
+from esphome.components import socket
 from esphome.const import CONF_ID, CONF_IP_ADDRESS, CONF_PORT
 
 CODEOWNERS = ["@andrewjswan"]
 
-logging.info("Load Marstek component https://github.com/andrewjswan/esphome-components")
+logging.info("Load Marstek component https://github.com")
 logging.info("If you like the Marstek component, you can support it with a star ⭐ on GitHub.")
 
 AUTO_LOAD = ["json", "socket"]

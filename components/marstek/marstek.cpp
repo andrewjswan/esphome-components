@@ -8,8 +8,6 @@
 
 namespace esphome::marstek {
 
-static const char *const QUERY_PAYLOAD = R"({"id":1,"method":"ES.GetStatus","params":{"id":0}})";
-
 void Marstek::setup() {
   this->target_addr_ = inet_addr(this->ip_address_.c_str());
 
@@ -40,11 +38,20 @@ void Marstek::setup() {
     return;
   }
 
-  ESP_LOGI(TAG, "Marstek monitor started (%s:%u)", this->ip_address_.c_str(), this->port_);
+  ESP_LOGI(TAG, "Marstek monitor started (%s:%u, query_id: %d)", this->ip_address_.c_str(), this->port_,
+           this->query_id_);
 }
 
 void Marstek::update() {
   if (this->sock_ < 0) {
+    return;
+  }
+
+  char payload[64];
+  int payload_len =
+      snprintf(payload, sizeof(payload), R"({"id":%d,"method":"ES.GetStatus","params":{"id":0}})", this->query_id_);
+  if (payload_len <= 0 || static_cast<size_t>(payload_len) >= sizeof(payload)) {
+    ESP_LOGE(TAG, "Failed to format ES.GetStatus query");
     return;
   }
 
@@ -54,12 +61,11 @@ void Marstek::update() {
   dst_addr.sin_port = htons(this->port_);
 
   ssize_t sent =
-      sendto(this->sock_, QUERY_PAYLOAD, strlen(QUERY_PAYLOAD), 0, (struct sockaddr *) &dst_addr, sizeof(dst_addr));
+      sendto(this->sock_, payload, static_cast<size_t>(payload_len), 0, (struct sockaddr *) &dst_addr, sizeof(dst_addr));
   if (sent < 0) {
     ESP_LOGW(TAG, "Failed to send ES.GetStatus query");
   }
 }
-
 void Marstek::loop() {
   if (this->sock_ < 0) {
     return;
@@ -72,6 +78,7 @@ void Marstek::loop() {
   while (true) {
     addr_len = sizeof(src_addr);
     ssize_t len = recvfrom(this->sock_, buf, sizeof(buf) - 1, 0, (struct sockaddr *) &src_addr, &addr_len);
+    if (len <= 0) {
       break;
     }
 
@@ -86,37 +93,41 @@ void Marstek::loop() {
 
 void Marstek::parse_response_(const char *data, size_t len) {
   json::parse_json(std::string(data, len), [this](JsonObject root) -> bool {
-    if (!root["result"].is<JsonObject>()) {
+    // Ignore broadcast replies meant for other clients (e.g., Home Assistant)
+    if ((root["id"] | 0) != this->query_id_ || !root["result"].is<JsonObject>()) {
       return false;
     }
     JsonObject res = root["result"];
 
-    float soc = res["bat_soc"] | NAN;
-    float ongrid = res["ongrid_power"] | 0.0f;
+    // Verify essential status fields exist before updating states
+    if (!res["bat_soc"].is<float>() || !res["ongrid_power"].is<float>()) {
+      return false;
+    }
+
+    float soc = res["bat_soc"].as<float>();
+    float ongrid = res["ongrid_power"].as<float>();
     float offgrid = res["offgrid_power"] | 0.0f;
-    float bat_cap = res["bat_cap"] | NAN;
-    // Derive battery power if not directly reported (positive = discharge, negative = charge)
     float bat_pwr = res["bat_power"].is<float>() ? res["bat_power"].as<float>() : (ongrid + offgrid);
 
-    if (this->battery_level_ != nullptr && !std::isnan(soc)) {
+    if (this->battery_level_ != nullptr) {
       this->battery_level_->publish_state(soc);
     }
     if (this->ongrid_power_ != nullptr) {
       this->ongrid_power_->publish_state(ongrid);
     }
-    if (this->offgrid_power_ != nullptr) {
+    if (this->offgrid_power_ != nullptr && res["offgrid_power"].is<float>()) {
       this->offgrid_power_->publish_state(offgrid);
     }
     if (this->battery_power_ != nullptr) {
       this->battery_power_->publish_state(bat_pwr);
     }
-    if (this->battery_capacity_ != nullptr && !std::isnan(bat_cap)) {
-      this->battery_capacity_->publish_state(bat_cap);
+    if (this->battery_capacity_ != nullptr && res["bat_cap"].is<float>()) {
+      this->battery_capacity_->publish_state(res["bat_cap"].as<float>());
     }
 
     if (this->grid_connected_ != nullptr) {
       // Grid is present if drawing power from grid, or battery is full and not discharging
-      bool grid_ok = (ongrid != 0.0f) || (!std::isnan(soc) && soc >= 99.0f && bat_pwr <= 0.0f);
+      bool grid_ok = (ongrid != 0.0f) || (soc >= 99.0f && bat_pwr <= 0.0f);
       this->grid_connected_->publish_state(grid_ok);
     }
 

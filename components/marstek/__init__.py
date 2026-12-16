@@ -17,10 +17,11 @@ AUTO_LOAD = ["json", "socket"]
 DEPENDENCIES = ["network"]
 MULTI_CONF = True
 
+CONF_MARSTEK_ID = "marstek_id"
+CONF_QUERY_ID = "query_id"
+
 marstek_ns = cg.esphome_ns.namespace("marstek")
 Marstek = marstek_ns.class_("Marstek", cg.PollingComponent)
-
-CONF_MARSTEK_ID = "marstek_id"
 
 
 def _consume_sockets(config: dict) -> dict:
@@ -50,6 +51,7 @@ CONFIG_SCHEMA = cv.All(
             cv.GenerateID(): cv.declare_id(Marstek),
             cv.Required(CONF_IP_ADDRESS): cv.ipv4address,
             cv.Optional(CONF_PORT, default=30000): cv.port,
+            cv.Optional(CONF_QUERY_ID, default=555): cv.positive_int,
         },
     ).extend(cv.polling_component_schema("60s")),
     _consume_sockets,
@@ -65,3 +67,4 @@ async def to_code(config: dict) -> None:
     await cg.register_component(var, config)
     cg.add(var.set_ip_address(str(config[CONF_IP_ADDRESS])))
     cg.add(var.set_port(config[CONF_PORT]))
+    cg.add(var.set_query_id(config[CONF_QUERY_ID]))

@@ -16,6 +16,7 @@ class Marstek : public PollingComponent {
  public:
   void set_ip_address(const std::string &ip) { this->ip_address_ = ip; }
   void set_port(uint16_t port) { this->port_ = port; }
+  void set_query_id(int query_id) { this->query_id_ = query_id; }
 
   void set_grid_connected_binary_sensor(binary_sensor::BinarySensor *bs) { this->grid_connected_ = bs; }
   void set_battery_level_sensor(sensor::Sensor *s) { this->battery_level_ = s; }
@@ -36,6 +37,7 @@ class Marstek : public PollingComponent {
   int sock_{-1};
   std::string ip_address_;
   uint16_t port_{30000};
+  int query_id_{555};
   uint32_t target_addr_{0};
 
   binary_sensor::BinarySensor *grid_connected_{nullptr};

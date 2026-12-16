@@ -44,10 +44,11 @@ sensor:
 
 #### Configuration Variables
 
+- **id** (*Optional*, ID): Manually specify the ID used for code generation.
 - **ip_address** (**Required**, IPv4 address): IP address of the Marstek device (or a `udp_relay` node).
 - **port** (*Optional*, int): UDP port configured in Marstek Open API. Defaults to `30000`.
+- **query_id** (*Optional*, int): JSON-RPC request ID used to filter responses from other UDP clients on the same port. Defaults to `555`.
 - **update_interval** (*Optional*, Time): Interval between status queries. Defaults to `60s`. Values below `30s` are not recommended to avoid overloading the device's Wi-Fi stack.
-- **id** (*Optional*, ID): Manually specify the ID used for code generation.
 
 ### Multiple Instances
 

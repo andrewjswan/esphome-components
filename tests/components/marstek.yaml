@@ -1,0 +1,31 @@
+# Marstek component test configuration
+
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components: [marstek]
+
+marstek:
+  id: test_marstek
+  ip_address: 192.168.155.55
+  port: 30000
+  update_interval: 60s
+
+binary_sensor:
+  - platform: marstek
+    grid_connected:
+      name: "Marstek Grid Connected"
+
+sensor:
+  - platform: marstek
+    battery_level:
+      name: "Marstek Battery Level"
+    ongrid_power:
+      name: "Marstek On-Grid Power"
+    offgrid_power:
+      name: "Marstek Off-Grid Power"
+    battery_power:
+      name: "Marstek Battery Power"
+    battery_capacity:
+      name: "Marstek Battery Capacity"

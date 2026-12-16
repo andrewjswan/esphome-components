@@ -72,7 +72,6 @@ void Marstek::loop() {
   while (true) {
     addr_len = sizeof(src_addr);
     ssize_t len = recvfrom(this->sock_, buf, sizeof(buf) - 1, 0, (struct sockaddr *) &src_addr, &addr_len);
-    if (len <= 0) {
       break;
     }
 

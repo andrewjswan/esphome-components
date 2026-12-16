@@ -96,10 +96,11 @@ nav:
       - Matrix Lamp: matrix-lamp.md
       - Shadow: shadow.md
       - Fastled Helper: fastled-helper.md
+      - Music Leds | Sound Reactive: music-leds.md
+      - NerdMiner: nerdminer.md
+      - Marstek: marstek.md
       - WebSocket Client: websocket_client.md
       - UDP Relay: udp_relay.md
-      - NerdMiner: nerdminer.md
-      - Music Leds | Sound Reactive: music-leds.md
   - Additionals: additionals.md
   - Changelog: CHANGELOG.md
 

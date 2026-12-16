@@ -70,11 +70,7 @@ def assign_declare_id(config: ConfigType) -> ConfigType:
         ret_type_str,
         cg.esphome_ns.namespace(ret_type_str),
     )
-    template_args = (
-        cg.TemplateArguments(cpp_type)
-        if ret_type_str != "void"
-        else cg.TemplateArguments()
-    )
+    template_args = cg.TemplateArguments(cpp_type) if ret_type_str != "void" else cg.TemplateArguments()
     config[CONF_ID] = cv.declare_id(SHADOW_.template(template_args))(config[CONF_ID])
     return config
 

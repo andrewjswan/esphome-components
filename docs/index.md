@@ -12,7 +12,7 @@ External components for ESPHome
 <div class="grid cards" markdown>
 
 - :material-lava-lamp: __[Matrix Lamp]__ – Component assembly of firmware adaptations based on the original idea of ​​Gyver Lamp, for ESPHome.
-- :material-ghost: __[Shadow]__ – Allows you to run a script in a parallel thread (RTOS Task).
+- :material-ghost: __[Shadow]__ – Allows you to run heavy C++ code in a background FreeRTOS task and safely trigger ESPHome actions on the main loop.
 - :material-progress-helper: __[Fastled Helper]__ – Helper providing a set of palettes, working with palettes and additional functions.
 - :material-account-hard-hat: __[NerdMiner]__ – This component let you try to reach a bitcoin block with a small piece of hardware.
 - :material-account-hard-hat: __[Duco]__ – This component let you try to reach a Duco Coin with a small piece of hardware.

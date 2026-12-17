@@ -1,0 +1,12 @@
+# Marstek component test with Arduino framework
+substitutions:
+  device: "marstek-arduino"
+  name: "marstek-arduino"
+  friendly_name: "Marstek Arduino Test"
+  project_name: "ajs.marstek-test"
+  comment: "ESPHome Marstek Component Test (Arduino)"
+
+packages:
+  base: !include common/base.yaml
+  framework: !include common/arduino.yaml
+  component: !include components/marstek.yaml

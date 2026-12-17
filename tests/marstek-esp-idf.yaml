@@ -1,0 +1,12 @@
+# Marstek component test with ESP-IDF framework
+substitutions:
+  device: "marstek-esp-idf"
+  name: "marstek-esp-idf"
+  friendly_name: "Marstek ESP-IDF Test"
+  project_name: "ajs.marstek-test"
+  comment: "ESPHome Marstek Component Test (ESP-IDF)"
+
+packages:
+  base: !include common/base.yaml
+  framework: !include common/esp-idf.yaml
+  component: !include components/marstek.yaml

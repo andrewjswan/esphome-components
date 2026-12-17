@@ -28,6 +28,9 @@ nerdminer:
 shadow:
   - '/(\s|^)(shadow)(:|\s|$)/i'
 
+marstek:
+  - '/(\s|^)(marstek)(:|\s|$)/i'
+
 Websocket:
   - '/(\s|^)(websocket)(:|\s|$)/i'
 

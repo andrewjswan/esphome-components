@@ -12,15 +12,15 @@ External components for ESPHome
 <div class="grid cards" markdown>
 
 - :material-lava-lamp: __[Matrix Lamp]__ – Component assembly of firmware adaptations based on the original idea of ​​Gyver Lamp, for ESPHome.
-- :material-ghost: __[Shadow]__ – Allows you to run heavy C++ code in a background FreeRTOS task and safely trigger ESPHome actions on the main loop.
+- :material-clock-digital: __[Pixel-Clock]__ – ESPHome based firmware for `Ulanzi TC001` Clock using `EspHoMaTriX` component.
+- :material-surround-sound: __[Music Leds / Sound Reactive]__ – Ported `Sound Reactive` from WLED to ESPHome.
 - :material-progress-helper: __[Fastled Helper]__ – Helper providing a set of palettes, working with palettes and additional functions.
 - :material-account-hard-hat: __[NerdMiner]__ – This component let you try to reach a bitcoin block with a small piece of hardware.
 - :material-account-hard-hat: __[Duco]__ – This component let you try to reach a Duco Coin with a small piece of hardware.
-- :material-surround-sound: __[Music Leds / Sound Reactive]__ – Ported `Sound Reactive` from WLED to ESPHome.
 - :material-battery-charging: __[Marstek]__ – Lightweight local UDP monitor for Marstek energy storage systems (battery level, grid connection status, and power metrics).
 - :material-webhook: __[WebSocket Client]__ – Component allows your ESPHome node to connect as a client to an external WebSocket server.
 - :material-swap-horizontal: __[UDP Relay]__ – Forwards UDP datagrams (including subnet broadcasts) between a local device and a remote requester across routed/NAT subnets.
-- :material-clock-digital: __[Pixel-Clock]__ – ESPHome based firmware for `Ulanzi TC001` Clock using `EspHoMaTriX` component.
+- :material-ghost: __[Shadow]__ – Allows you to run heavy C++ code in a background FreeRTOS task and safely trigger ESPHome actions on the main loop.
 - :material-molecule-co2: __[CUBIC CM1106]__ – CUBIC CM1106 Single Beam NDIR CO2 Sensor Module.
 - :material-blur: __[CUBIC PM2005/PM2105]__ – CUBIC PM2005/PM2105 Laser Particle Sensor Module.
 

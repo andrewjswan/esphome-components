@@ -7,80 +7,75 @@ on:
 
 jobs:
   configuration:
-    name: Build tests list
+    name: Build configurations list
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - id: set-matrix
-        run: echo "matrix=$(ls *.yaml | jq -R -s -c 'split("\n")[:-1]')" >> $GITHUB_OUTPUT
-        working-directory: ${{ github.workspace }}/tests
     outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
-
-  build:
-    name: Build ${{ matrix.config-file }}
-    needs: configuration
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        config-file: ${{ fromJson(needs.configuration.outputs.matrix) }}
-      fail-fast: false
+      tests: ${{ steps.set-matrix.outputs.tests }}
+      has_tests: ${{ steps.set-matrix.outputs.has_tests }}
+      examples: ${{ steps.set-matrix.outputs.examples }}
+      has_examples: ${{ steps.set-matrix.outputs.has_examples }}
     steps:
       - name: Checkout source code
         uses: actions/checkout@v7
-      - name: Build firmware
-        uses: esphome/build-action@v7
-        id: esphome-build
         with:
-          yaml-file: tests/${{ matrix.config-file }}
+          # Fetch full history so git diff can compare base and head commits
+          fetch-depth: 0
+
+      - name: Set build matrices
+        id: set-matrix
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 .github/scripts/get_matrix.py
+
+  build:
+    name: Build ${{ matrix.cfg }}
+    needs: configuration
+    if: needs.configuration.outputs.has_tests == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cfg: ${{ fromJson(needs.configuration.outputs.tests) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: esphome/build-action@v7
+        with:
+          yaml-file: tests/${{ matrix.cfg }}
           version: latest
 
   dev-build:
-    name: Build (DEV) ${{ matrix.config-file }}
+    name: Build (DEV) ${{ matrix.cfg }}
     needs: configuration
+    if: needs.configuration.outputs.has_tests == 'true'
     runs-on: ubuntu-latest
     strategy:
-      matrix:
-        config-file: ${{ fromJson(needs.configuration.outputs.matrix) }}
       fail-fast: false
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@v7
-      - name: Build firmware
-        uses: esphome/build-action@v7
-        id: esphome-build
-        with:
-          yaml-file: tests/${{ matrix.config-file }}
-          version: dev
-
-  examples:
-    name: Build examples list
-    needs: build
-    runs-on: ubuntu-latest
+      matrix:
+        cfg: ${{ fromJson(needs.configuration.outputs.tests) }}
     steps:
       - uses: actions/checkout@v7
-      - id: set-matrix
-        run: echo "matrix=$(ls *.yaml | jq -R -s -c 'split("\n")[:-1]')" >> $GITHUB_OUTPUT
-        working-directory: ${{ github.workspace }}/examples
-    outputs:
-      matrix: ${{ steps.set-matrix.outputs.matrix }}
+      - uses: esphome/build-action@v7
+        with:
+          yaml-file: tests/${{ matrix.cfg }}
+          version: dev
 
   examples-build:
-    name: Build ${{ matrix.config-file }}
-    needs: examples
+    name: Build example ${{ matrix.cfg }}
+    needs:
+      - configuration
+      - build
+    if: always() && !cancelled() && needs.build.result != 'failure' && needs.configuration.outputs.has_examples == 'true'
     runs-on: ubuntu-latest
     strategy:
-      matrix:
-        config-file: ${{ fromJson(needs.examples.outputs.matrix) }}
       fail-fast: false
+      matrix:
+        cfg: ${{ fromJson(needs.configuration.outputs.examples) }}
     steps:
-      - name: Checkout source code
-        uses: actions/checkout@v7
-      - name: Build firmware
-        uses: esphome/build-action@v7
-        id: esphome-build
+      - uses: actions/checkout@v7
+      - uses: esphome/build-action@v7
         with:
-          yaml-file: examples/${{ matrix.config-file }}
+          yaml-file: examples/${{ matrix.cfg }}
           version: latest
 
   ci-status:
@@ -92,9 +87,12 @@ jobs:
       - examples-build
     if: always()
     steps:
-      - name: Success
-        if: ${{ !(contains(needs.*.result, 'failure')) }}
-        run: exit 0
-      - name: Failure
-        if: ${{ contains(needs.*.result, 'failure') }}
-        run: exit 1
+      - name: Check status
+        run: |
+          if [[ "${{ contains(needs.*.result, 'failure') }}" == "true" ]]; then
+            exit 1
+          fi
+          if [[ "${{ contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+            exit 1
+          fi
+          exit 0

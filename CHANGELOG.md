@@ -1,5 +1,25 @@
 # Changelog
 
+## [2026.12.9](https://github.com/andrewjswan/esphome-components/compare/2026.12.7...2026.12.9) - 2026-12-17
+
+### What's Changed
+
+### 🚀 Features
+
+- UDP Relay: Improve debug log formatting for packet relay @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/142)
+
+### 🔁 UDP Relay
+
+- UDP Relay: Improve debug log formatting for packet relay @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/142)
+
+### 🤝 Support
+
+If you like the project, you can support it with a star ⭐ on GitHub.
+
+### ✨ Changelog
+
+**Full Changelog**: https://github.com/andrewjswan/esphome-components/compare/2026.12.7...2026.12.9
+
 ## [2026.12.7](https://github.com/andrewjswan/esphome-components/compare/2026.12.5...2026.12.7) - 2026-12-17
 
 ### What's Changed

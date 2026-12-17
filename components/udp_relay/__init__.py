@@ -10,7 +10,7 @@ from esphome.const import CONF_ID, CONF_PORT
 
 CODEOWNERS = ["@andrewjswan"]
 
-logging.info("Load UDP Relay component https://github.com")
+logging.info("Load UDP Relay component https://github.com/andrewjswan/esphome-components")
 logging.info("If you like the UDP Relay component, you can support it with a star ⭐ on GitHub.")
 
 AUTO_LOAD = ["socket"]

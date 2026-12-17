@@ -1,5 +1,33 @@
 # Changelog
 
+## [2026.12.7](https://github.com/andrewjswan/esphome-components/compare/2026.12.5...2026.12.7) - 2026-12-17
+
+### What's Changed
+
+### 🚀 Features
+
+- ci: optimize build workflow to compile only affected components @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/140)
+
+### ⚡ Marstek
+
+- Add Marstek component for local UDP status monitoring @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/137)
+
+### 🔁 UDP Relay
+
+- UDP Relay: Add version @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/138)
+
+### 🐛 Bug Fixes
+
+- Music Leds: Fix example for ESPHome 2026.12 @andrewjswan (https://github.com/andrewjswan/esphome-components/pull/139)
+
+### 🤝 Support
+
+If you like the project, you can support it with a star ⭐ on GitHub.
+
+### ✨ Changelog
+
+**Full Changelog**: https://github.com/andrewjswan/esphome-components/compare/2026.12.5...2026.12.7
+
 ## [2026.12.5](https://github.com/andrewjswan/esphome-components/compare/2026.12.3...2026.12.5) - 2026-12-16
 
 ### What's Changed

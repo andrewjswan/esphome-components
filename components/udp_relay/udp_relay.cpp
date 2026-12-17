@@ -61,8 +61,8 @@ void UDPRelay::loop() {
       if (!this->has_client_) {
         continue;
       }
-      ESP_LOGD(TAG, "Relaying %d bytes from %s:%u to %s:%u", (int) len, this->device_ip_.c_str(), this->port_,
-               inet_ntoa(this->last_client_.sin_addr), ntohs(this->last_client_.sin_port));
+      ESP_LOGD(TAG, "Relaying %s:%u <- %s:%u %d bytes", inet_ntoa(this->last_client_.sin_addr),
+               ntohs(this->last_client_.sin_port), this->device_ip_.c_str(), this->port_, (int) len);
       sendto(this->sock_, buf, len, 0, (struct sockaddr *) &this->last_client_, sizeof(this->last_client_));
     } else {
       // Request from Host / NAT gateway -> save return endpoint and forward to Device
@@ -74,8 +74,8 @@ void UDPRelay::loop() {
       dst_addr.sin_addr.s_addr = this->device_addr_;
       dst_addr.sin_port = htons(this->port_);
 
-      ESP_LOGD(TAG, "Relaying %d bytes from %s:%u to %s:%u", (int) len, inet_ntoa(src_addr.sin_addr),
-               ntohs(src_addr.sin_port), this->device_ip_.c_str(), this->port_);
+      ESP_LOGD(TAG, "Relaying %s:%u -> %s:%u %d bytes", inet_ntoa(src_addr.sin_addr), ntohs(src_addr.sin_port),
+               this->device_ip_.c_str(), this->port_, (int) len);
       sendto(this->sock_, buf, len, 0, (struct sockaddr *) &dst_addr, sizeof(dst_addr));
     }
   }

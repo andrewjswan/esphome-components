@@ -41,7 +41,7 @@ CONFIG_SCHEMA = cv.Schema(
 
 FINAL_VALIDATE_SCHEMA = cv.Schema(
     {
-        cv.Required(CONF_MARSTEK_BLE_ID): fv.id(
+        cv.Required(CONF_MARSTEK_BLE_ID): fv.ID(
             cv.Schema(
                 {
                     cv.Required(CONF_CONNECTION_MODE): cv.one_of(

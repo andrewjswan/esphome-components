@@ -14,6 +14,7 @@
 #ifdef USE_TEXT_SENSOR
 #include "esphome/components/text_sensor/text_sensor.h"
 #endif
+#ifdef USE_MARSTEK_BLE_PERSISTENT
 #ifdef USE_SWITCH
 #include "esphome/components/switch/switch.h"
 #endif
@@ -23,6 +24,7 @@
 #ifdef USE_BUTTON
 #include "esphome/components/button/button.h"
 #endif
+#endif  // USE_MARSTEK_BLE_PERSISTENT
 
 #include <array>
 #include <cstdint>
@@ -45,6 +47,7 @@ struct CommandItem {
 
 class MarstekBLE;
 
+#ifdef USE_MARSTEK_BLE_PERSISTENT
 #ifdef USE_SWITCH
 class MarstekSwitch final : public switch_::Switch, public Parented<MarstekBLE> {
  public:
@@ -77,6 +80,7 @@ class MarstekButton final : public button::Button, public Parented<MarstekBLE> {
   uint8_t cmd_;
 };
 #endif
+#endif  // USE_MARSTEK_BLE_PERSISTENT
 
 class MarstekBLE final : public PollingComponent, public ble_client::BLEClientNode {
 #ifdef USE_SENSOR
@@ -131,6 +135,7 @@ class MarstekBLE final : public PollingComponent, public ble_client::BLEClientNo
   SUB_TEXT_SENSOR(local_api_status)
 #endif
 
+#ifdef USE_MARSTEK_BLE_PERSISTENT
 #ifdef USE_SWITCH
   SUB_SWITCH(output_1)
   SUB_SWITCH(eps_mode)
@@ -146,6 +151,7 @@ class MarstekBLE final : public PollingComponent, public ble_client::BLEClientNo
 #ifdef USE_BUTTON
   SUB_BUTTON(reboot)
 #endif
+#endif  // USE_MARSTEK_BLE_PERSISTENT
 
  public:
   void setup() override;

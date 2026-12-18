@@ -15,6 +15,7 @@ logging.info("Load Marstek BLE component https://github.com/andrewjswan/esphome-
 logging.info("If you like the Marstek BLE component, you can support it with a star ⭐ on GitHub.")
 
 DEPENDENCIES = ["ble_client"]
+
 MULTI_CONF = True
 
 CONF_MARSTEK_BLE_ID = "marstek_ble_id"
@@ -23,6 +24,8 @@ CONF_COMMAND_TIMEOUT = "command_timeout"
 
 CONNECTION_MODE_ON_DEMAND = "on_demand"
 CONNECTION_MODE_PERSISTENT = "persistent"
+
+DOMAIN = "marstek_ble"
 
 marstek_ble_ns = cg.esphome_ns.namespace("marstek_ble")
 MarstekBLE = marstek_ble_ns.class_("MarstekBLE", cg.PollingComponent, ble_client.BLEClientNode)

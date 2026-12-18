@@ -1,0 +1,11 @@
+substitutions:
+  device: "marstek-ble-arduino"
+  name: "marstek-ble-arduino"
+  friendly_name: "Marstek BLE Arduino"
+  project_name: "ajs.marstek-ble-test"
+  comment: "Marstek BLE Arduino"
+
+packages:
+  base: !include common/base.yaml
+  framework: !include common/arduino.yaml
+  component: !include components/marstek_ble.yaml

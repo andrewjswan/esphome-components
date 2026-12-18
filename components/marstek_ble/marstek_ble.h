@@ -184,7 +184,9 @@ class MarstekBLE final : public PollingComponent, public ble_client::BLEClientNo
   }
 #endif
 
+#ifdef USE_MARSTEK_BLE_PERSISTENT
   void queue_write_command(uint8_t cmd, const std::vector<uint8_t> &payload);
+#endif  // USE_MARSTEK_BLE_PERSISTENT
 
  protected:
   // Global connection arbitration across multiple MarstekBLE instances

@@ -6,6 +6,7 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 import esphome.final_validate as fv
 from esphome.components import switch
+from esphome.const import ENTITY_CATEGORY_CONFIG
 
 from . import (
     CONF_CONNECTION_MODE,

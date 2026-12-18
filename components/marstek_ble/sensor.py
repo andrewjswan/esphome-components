@@ -1,8 +1,10 @@
+"""Sensor platform for Marstek BLE."""
+
 from __future__ import annotations
 
 import esphome.codegen as cg
-from esphome.components import sensor
 import esphome.config_validation as cv
+from esphome.components import sensor
 from esphome.const import (
     CONF_BATTERY_VOLTAGE,
     DEVICE_CLASS_BATTERY,
@@ -18,6 +20,7 @@ from esphome.const import (
     UNIT_AMPERE,
     UNIT_CELSIUS,
     UNIT_HOUR,
+    UNIT_KILOWATT_HOURS,
     UNIT_PERCENT,
     UNIT_VOLT,
     UNIT_WATT,
@@ -244,7 +247,7 @@ CONFIG_SCHEMA = cv.Schema(
             )
             for key in CELL_VOLTAGE_SENSORS
         },
-    }
+    },
 )
 SENSORS = {
     CONF_BATTERY_SOC: "set_battery_soc_sensor",
@@ -278,6 +281,7 @@ SENSORS = {
 
 
 async def to_code(config: dict) -> None:
+    """Generate C++ code for Marstek BLE sensors."""
     hub = await cg.get_variable(config[CONF_MARSTEK_BLE_ID])
 
     for key, setter in SENSORS.items():

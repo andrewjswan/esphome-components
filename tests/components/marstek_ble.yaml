@@ -1,0 +1,171 @@
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components: [marstek_ble]
+
+esp32_ble_tracker:
+
+ble_client:
+  - mac_address: "AA:BB:CC:DD:EE:01"
+    id: ble_marstek_1
+  - mac_address: "AA:BB:CC:DD:EE:02"
+    id: ble_marstek_2
+
+marstek_ble:
+  - id: test_marstek_1
+    ble_client_id: ble_marstek_1
+    connection_mode: on_demand
+    update_interval: 60s
+
+  - id: test_marstek_2
+    ble_client_id: ble_marstek_2
+    connection_mode: persistent
+    update_interval: 5s
+
+binary_sensor:
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_1
+    wifi_connected:
+      name: "Marstek 1 WiFi Connected"
+    mqtt_connected:
+      name: "Marstek 1 MQTT Connected"
+    output_1_active:
+      name: "Marstek 1 Output 1 Active"
+    external_1_connected:
+      name: "Marstek 1 External 1 Connected"
+    smart_meter_connected:
+      name: "Marstek 1 Smart Meter Connected"
+    adaptive_mode:
+      name: "Marstek 1 Adaptive Mode"
+
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_2
+    wifi_connected:
+      name: "Marstek 2 WiFi Connected"
+
+text_sensor:
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_1
+    battery_state:
+      name: "Marstek 1 Battery State"
+    work_mode:
+      name: "Marstek 1 Work Mode"
+    device_type:
+      name: "Marstek 1 Device Type"
+    device_id:
+      name: "Marstek 1 Device ID"
+    serial_number:
+      name: "Marstek 1 Serial Number"
+    mac_address:
+      name: "Marstek 1 MAC Address"
+    firmware_version:
+      name: "Marstek 1 Firmware Version"
+    hardware_version:
+      name: "Marstek 1 Hardware Version"
+    wifi_ssid:
+      name: "Marstek 1 WiFi SSID"
+    meter_ip:
+      name: "Marstek 1 Meter IP"
+    network_info:
+      name: "Marstek 1 Network Info"
+    local_api_status:
+      name: "Marstek 1 Local API Status"
+
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_2
+    battery_state:
+      name: "Marstek 2 Battery State"
+
+sensor:
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_1
+    battery_soc:
+      name: "Marstek 1 Battery SOC"
+    battery_soh:
+      name: "Marstek 1 Battery SOH"
+    design_capacity:
+      name: "Marstek 1 Design Capacity"
+    battery_voltage:
+      name: "Marstek 1 Battery Voltage"
+    battery_current:
+      name: "Marstek 1 Battery Current"
+    battery_power:
+      name: "Marstek 1 Battery Power"
+    battery_temperature:
+      name: "Marstek 1 Battery Temperature"
+    mosfet_temperature:
+      name: "Marstek 1 MOSFET Temperature"
+    voltage_limit:
+      name: "Marstek 1 Voltage Limit"
+    charge_current_limit:
+      name: "Marstek 1 Charge Current Limit"
+    discharge_current_limit:
+      name: "Marstek 1 Discharge Current Limit"
+    runtime_hours:
+      name: "Marstek 1 Runtime Hours"
+    error_code:
+      name: "Marstek 1 Error Code"
+    warning_code:
+      name: "Marstek 1 Warning Code"
+    output_1_power:
+      name: "Marstek 1 Output 1 Power"
+    grid_power:
+      name: "Marstek 1 Grid Power"
+    solar_power:
+      name: "Marstek 1 Solar Power"
+    temperature_low:
+      name: "Marstek 1 Temperature Low"
+    temperature_high:
+      name: "Marstek 1 Temperature High"
+    power_rating:
+      name: "Marstek 1 Power Rating"
+    daily_energy_charged:
+      name: "Marstek 1 Daily Energy Charged"
+    daily_energy_discharged:
+      name: "Marstek 1 Daily Energy Discharged"
+    monthly_energy_charged:
+      name: "Marstek 1 Monthly Energy Charged"
+    monthly_energy_discharged:
+      name: "Marstek 1 Monthly Energy Discharged"
+    total_energy_charged:
+      name: "Marstek 1 Total Energy Charged"
+    total_energy_discharged:
+      name: "Marstek 1 Total Energy Discharged"
+    adaptive_power_out:
+      name: "Marstek 1 Adaptive Power Out"
+    temp_sensor_1:
+      name: "Marstek 1 Temp Sensor 1"
+    cell_1_voltage:
+      name: "Marstek 1 Cell 1 Voltage"
+
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_2
+    battery_soc:
+      name: "Marstek 2 Battery SOC"
+
+switch:
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_2
+    output_1:
+      name: "Marstek 2 Output 1"
+    eps_mode:
+      name: "Marstek 2 EPS Mode"
+    buzzer:
+      name: "Marstek 2 Buzzer"
+
+number:
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_2
+    max_power_limit:
+      name: "Marstek 2 Max Power Limit"
+    ac_power_limit:
+      name: "Marstek 2 AC Power Limit"
+    total_power_limit:
+      name: "Marstek 2 Total Power Limit"
+
+button:
+  - platform: marstek_ble
+    marstek_ble_id: test_marstek_2
+    reboot:
+      name: "Marstek 2 Reboot"

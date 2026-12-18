@@ -35,19 +35,21 @@ NUMBERS = {
     CONF_TOTAL_POWER_LIMIT: (0x17, "set_total_power_limit_number"),
 }
 
-CONFIG_SCHEMA = cv.Schema(
+FINAL_VALIDATE_SCHEMA = cv.Schema(
     {
-        cv.GenerateID(CONF_MARSTEK_BLE_ID): cv.use_id(MarstekBLE),
-        **{
-            cv.Optional(key): number.number_schema(
-                MarstekNumber,
-                unit_of_measurement=UNIT_WATT,
-                device_class=DEVICE_CLASS_POWER,
-                entity_category=ENTITY_CATEGORY_CONFIG,
-            )
-            for key in NUMBERS
-        },
+        cv.Required(CONF_MARSTEK_BLE_ID): fv.ID(
+            cv.Schema(
+                {
+                    cv.Required(CONF_CONNECTION_MODE): cv.one_of(
+                        CONNECTION_MODE_PERSISTENT,
+                        lower=True,
+                    ),
+                },
+                extra=cv.ALLOW_EXTRA,
+            ),
+        ),
     },
+    extra=cv.ALLOW_EXTRA,
 )
 
 

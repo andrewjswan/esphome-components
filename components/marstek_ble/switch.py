@@ -50,9 +50,7 @@ CONFIG_SCHEMA = cv.Schema(
 
 
 def _final_validate(config: dict) -> dict:
-    full_config = fv.full_config.get()
-    hub_path = full_config.get_path_for_id(config[CONF_MARSTEK_BLE_ID])[:-1]
-    hub_conf = full_config.get_config_for_path(hub_path)
+    hub_conf = fv.get_declaring_config(config[CONF_MARSTEK_BLE_ID])
     if hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
         msg = "marstek_ble button entities require 'connection_mode: persistent'"
         raise cv.Invalid(msg)

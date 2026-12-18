@@ -1,10 +1,12 @@
+"""Switch platform for Marstek BLE."""
+
 from __future__ import annotations
 
 import esphome.codegen as cg
-from esphome.components import switch
 import esphome.config_validation as cv
-from esphome.const import ENTITY_CATEGORY_CONFIG
 import esphome.final_validate as fv
+from esphome.components import switch
+from esphome.const import ENTITY_CATEGORY_CONFIG
 
 from . import (
     CONF_CONNECTION_MODE,
@@ -18,7 +20,9 @@ DEPENDENCIES = ["marstek_ble"]
 MULTI_CONF = True
 
 MarstekSwitch = marstek_ble_ns.class_(
-    "MarstekSwitch", switch.Switch, cg.Parented.template(MarstekBLE)
+    "MarstekSwitch",
+    switch.Switch,
+    cg.Parented.template(MarstekBLE),
 )
 
 CONF_OUTPUT_1 = "output_1"
@@ -41,7 +45,7 @@ CONFIG_SCHEMA = cv.Schema(
             )
             for key in SWITCHES
         },
-    }
+    },
 )
 
 
@@ -50,9 +54,8 @@ def _final_validate(config: dict) -> dict:
     hub_path = full_config.get_path_for_id(config[CONF_MARSTEK_BLE_ID])[:-1]
     hub_conf = full_config.get_config_for_path(hub_path)
     if hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
-        raise cv.Invalid(
-            "marstek_ble switch entities require 'connection_mode: persistent'"
-        )
+        msg = "marstek_ble switch entities require 'connection_mode: persistent'"
+        raise cv.Invalid(msg)
     return config
 
 
@@ -60,6 +63,7 @@ FINAL_VALIDATE_SCHEMA = _final_validate
 
 
 async def to_code(config: dict) -> None:
+    """Generate C++ code for Marstek BLE switches."""
     hub = await cg.get_variable(config[CONF_MARSTEK_BLE_ID])
 
     for key, (cmd, setter) in SWITCHES.items():

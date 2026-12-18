@@ -96,17 +96,21 @@ void MarstekBLE::process_connect_queue_() {
 }
 
 void MarstekBLE::setup() {
+  this->parent_->set_enabled(false);
+#ifdef USE_MARSTEK_BLE_ON_DEMAND
   if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
-    this->parent_->set_enabled(false);
     // Trigger initial poll shortly after boot
     this->set_timeout(2000, [this]() { this->update(); });
-  } else {
-    this->parent_->set_enabled(false);
-    this->set_timeout(1000, [this]() { request_connect_(this); });
+    return;
   }
+#endif
+#ifdef USE_MARSTEK_BLE_PERSISTENT
+  this->set_timeout(1000, [this]() { request_connect_(this); });
+#endif
 }
 
 void MarstekBLE::update() {
+#ifdef USE_MARSTEK_BLE_ON_DEMAND
   if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
     if (!this->cmd_queue_.empty() || this->waiting_response_ || active_connecting_ == this) {
       ESP_LOGD(TAG, "[%s] Previous on-demand session still active, skipping cycle",
@@ -118,18 +122,21 @@ void MarstekBLE::update() {
       return;
     }
     request_connect_(this);
-  } else {
-    if (this->node_state != esp32_ble_tracker::ClientState::ESTABLISHED) {
-      request_connect_(this);
-      return;
-    }
-    if (!this->cmd_queue_.empty() || this->waiting_response_) {
-      ESP_LOGV(TAG, "[%s] Command queue busy, skipping poll cycle", this->parent_->address_str().c_str());
-      return;
-    }
-    this->enqueue_poll_commands_();
-    this->send_next_command_();
+    return;
   }
+#endif
+#ifdef USE_MARSTEK_BLE_PERSISTENT
+  if (this->node_state != esp32_ble_tracker::ClientState::ESTABLISHED) {
+    request_connect_(this);
+    return;
+  }
+  if (!this->cmd_queue_.empty() || this->waiting_response_) {
+    ESP_LOGV(TAG, "[%s] Command queue busy, skipping poll cycle", this->parent_->address_str().c_str());
+    return;
+  }
+  this->enqueue_poll_commands_();
+  this->send_next_command_();
+#endif
 }
 
 void MarstekBLE::loop() {
@@ -138,11 +145,15 @@ void MarstekBLE::loop() {
       ESP_LOGW(TAG, "[%s] Timeout waiting for response to cmd 0x%02X", this->parent_->address_str().c_str(),
                this->expected_cmd_);
       this->waiting_response_ = false;
+#ifdef USE_MARSTEK_BLE_ON_DEMAND
       if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
         this->finish_session_();
-      } else {
-        this->send_next_command_();
+        return;
       }
+#endif
+#ifdef USE_MARSTEK_BLE_PERSISTENT
+      this->send_next_command_();
+#endif
     }
   }
 }
@@ -254,18 +265,22 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
       this->rx_buffer_.clear();
       this->node_state = esp32_ble_tracker::ClientState::IDLE;
 
+#ifdef USE_MARSTEK_BLE_ON_DEMAND
       if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
         this->cmd_queue_.clear();
         this->parent_->set_enabled(false);
         release_connect_(this);
-      } else {
-        release_connect_(this);
-        this->set_timeout(5000, [this]() {
-          if (this->node_state != esp32_ble_tracker::ClientState::ESTABLISHED) {
-            request_connect_(this);
-          }
-        });
+        break;
       }
+#endif
+#ifdef USE_MARSTEK_BLE_PERSISTENT
+      release_connect_(this);
+      this->set_timeout(5000, [this]() {
+        if (this->node_state != esp32_ble_tracker::ClientState::ESTABLISHED) {
+          request_connect_(this);
+        }
+      });
+#endif
       break;
     }
 
@@ -309,6 +324,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
       }
       this->node_state = esp32_ble_tracker::ClientState::ESTABLISHED;
 
+#ifdef USE_MARSTEK_BLE_PERSISTENT
       if (this->connection_mode_ == ConnectionMode::PERSISTENT) {
         // Release connection lock so other devices can establish their persistent connections
         release_connect_(this);
@@ -316,6 +332,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
           this->enqueue_poll_commands_();
         }
       }
+#endif
 
       this->send_next_command_();
       break;
@@ -355,9 +372,11 @@ void MarstekBLE::send_next_command_() {
     return;
   }
   if (this->cmd_queue_.empty()) {
+#ifdef USE_MARSTEK_BLE_ON_DEMAND
     if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
       this->finish_session_();
     }
+#endif
     return;
   }
 

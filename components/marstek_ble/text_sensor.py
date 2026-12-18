@@ -58,11 +58,7 @@ CONFIG_SCHEMA = cv.Schema(
         cv.GenerateID(CONF_MARSTEK_BLE_ID): cv.use_id(MarstekBLE),
         **{
             cv.Optional(key): text_sensor.text_sensor_schema(
-                entity_category=(
-                    ENTITY_CATEGORY_DIAGNOSTIC
-                    if key in DIAGNOSTIC_KEYS
-                    else cv.UNDEFINED
-                ),
+                entity_category=(ENTITY_CATEGORY_DIAGNOSTIC if key in DIAGNOSTIC_KEYS else cv.UNDEFINED),
             )
             for key in TEXT_SENSORS
         },

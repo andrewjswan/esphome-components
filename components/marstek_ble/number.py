@@ -6,7 +6,7 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 import esphome.final_validate as fv
 from esphome.components import number
-from esphome.const import DEVICE_CLASS_POWER, UNIT_WATT
+from esphome.const import DEVICE_CLASS_POWER, ENTITY_CATEGORY_CONFIG, UNIT_WATT
 
 from . import (
     CONF_CONNECTION_MODE,

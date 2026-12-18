@@ -1,10 +1,12 @@
+"""Number platform for Marstek BLE."""
+
 from __future__ import annotations
 
 import esphome.codegen as cg
-from esphome.components import number
 import esphome.config_validation as cv
-from esphome.const import DEVICE_CLASS_POWER, ENTITY_CATEGORY_CONFIG, UNIT_WATT
 import esphome.final_validate as fv
+from esphome.components import number
+from esphome.const import DEVICE_CLASS_POWER, ENTITY_CATEGORY_CONFIG, UNIT_WATT
 
 from . import (
     CONF_CONNECTION_MODE,
@@ -18,7 +20,9 @@ DEPENDENCIES = ["marstek_ble"]
 MULTI_CONF = True
 
 MarstekNumber = marstek_ble_ns.class_(
-    "MarstekNumber", number.Number, cg.Parented.template(MarstekBLE)
+    "MarstekNumber",
+    number.Number,
+    cg.Parented.template(MarstekBLE),
 )
 
 CONF_MAX_POWER_LIMIT = "max_power_limit"
@@ -43,7 +47,7 @@ CONFIG_SCHEMA = cv.Schema(
             )
             for key in NUMBERS
         },
-    }
+    },
 )
 
 
@@ -52,9 +56,8 @@ def _final_validate(config: dict) -> dict:
     hub_path = full_config.get_path_for_id(config[CONF_MARSTEK_BLE_ID])[:-1]
     hub_conf = full_config.get_config_for_path(hub_path)
     if hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
-        raise cv.Invalid(
-            "marstek_ble number entities require 'connection_mode: persistent'"
-        )
+        msg = "marstek_ble number entities require 'connection_mode: persistent'"
+        raise cv.Invalid(msg)
     return config
 
 
@@ -62,6 +65,7 @@ FINAL_VALIDATE_SCHEMA = _final_validate
 
 
 async def to_code(config: dict) -> None:
+    """Generate C++ code for Marstek BLE numbers."""
     hub = await cg.get_variable(config[CONF_MARSTEK_BLE_ID])
 
     for key, (cmd, setter) in NUMBERS.items():

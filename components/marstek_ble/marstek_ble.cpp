@@ -10,8 +10,6 @@
 
 namespace esphome::marstek_ble {
 
-ESPHOME_LOG_TAG(TAG, "marstek_ble");
-
 static constexpr uint16_t MARSTEK_SERVICE_UUID = 0xFF00;
 static constexpr uint16_t MARSTEK_WRITE_CHAR_UUID = 0xFF01;
 static constexpr uint16_t MARSTEK_NOTIFY_CHAR_UUID = 0xFF02;

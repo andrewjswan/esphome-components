@@ -34,6 +34,9 @@
 
 namespace esphome::marstek_ble {
 
+ESPHOME_LOG_TAG(TAG, "marstek_ble");
+static const char *const MARSTEK_BLE_VERSION = "2026.12.1";
+
 enum class ConnectionMode : uint8_t {
   ON_DEMAND = 0,
   PERSISTENT = 1,

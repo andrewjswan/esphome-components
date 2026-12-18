@@ -1,4 +1,5 @@
 #include "marstek_ble.h"
+
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 
@@ -38,6 +39,7 @@ static constexpr uint8_t CMD_LOCAL_API_STATUS = 0x28;
 std::deque<MarstekBLE *> MarstekBLE::connect_queue_{};
 MarstekBLE *MarstekBLE::active_connecting_{nullptr};
 
+#ifdef USE_MARSTEK_BLE_PERSISTENT
 #ifdef USE_SWITCH
 void MarstekSwitch::write_state(bool state) {
   this->parent_->queue_write_command(this->cmd_, {static_cast<uint8_t>(state ? 0x01 : 0x00)});
@@ -62,6 +64,7 @@ void MarstekButton::press_action() {
   this->parent_->queue_write_command(this->cmd_, {});
 }
 #endif
+#endif  // USE_MARSTEK_BLE_PERSISTENT
 
 void MarstekBLE::request_connect_(MarstekBLE *instance) {
   if (active_connecting_ == instance) {
@@ -213,6 +216,7 @@ void MarstekBLE::dump_config() {
   LOG_TEXT_SENSOR("  ", "Local API Status", this->local_api_status_text_sensor_);
 #endif
 
+#ifdef USE_MARSTEK_BLE_PERSISTENT
 #ifdef USE_SWITCH
   LOG_SWITCH("  ", "Output 1", this->output_1_switch_);
   LOG_SWITCH("  ", "EPS Mode", this->eps_mode_switch_);
@@ -228,6 +232,7 @@ void MarstekBLE::dump_config() {
 #ifdef USE_BUTTON
   LOG_BUTTON("  ", "Reboot", this->reboot_button_);
 #endif
+#endif  // USE_MARSTEK_BLE_PERSISTENT
 }
 
 void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t gattc_if,

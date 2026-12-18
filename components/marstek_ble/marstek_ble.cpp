@@ -186,6 +186,8 @@ void MarstekBLE::dump_config() {
   for (size_t i = 0; i < this->cell_voltage_sensors_.size(); i++) {
     LOG_SENSOR("  ", "Cell Voltage", this->cell_voltage_sensors_[i]);
   }
+  LOG_SENSOR("  ", "Monthly Energy Charged", this->monthly_energy_charged_sensor_);
+  LOG_SENSOR("  ", "Monthly Energy Discharged", this->monthly_energy_discharged_sensor_);
 #endif
 
 #ifdef USE_BINARY_SENSOR
@@ -331,6 +333,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
   }
 }
 
+#ifdef USE_MARSTEK_BLE_PERSISTENT
 void MarstekBLE::queue_write_command(uint8_t cmd, const std::vector<uint8_t> &payload) {
   if (this->connection_mode_ != ConnectionMode::PERSISTENT) {
     ESP_LOGW(TAG, "[%s] Control commands are only supported in persistent mode", this->parent_->address_str().c_str());
@@ -345,6 +348,7 @@ void MarstekBLE::queue_write_command(uint8_t cmd, const std::vector<uint8_t> &pa
     this->send_next_command_();
   }
 }
+#endif  // USE_MARSTEK_BLE_PERSISTENT
 
 void MarstekBLE::send_next_command_() {
   if (this->node_state != esp32_ble_tracker::ClientState::ESTABLISHED || this->char_write_handle_ == 0) {

@@ -1,11 +1,18 @@
+"""Marstek BLE component for ESPHome."""
+
+import logging
+
 from __future__ import annotations
 
 import esphome.codegen as cg
-from esphome.components import ble_client
 import esphome.config_validation as cv
+from esphome.components import ble_client
 from esphome.const import CONF_ID, CONF_UPDATE_INTERVAL
 
 CODEOWNERS = ["@andrewjswan"]
+
+logging.info("Load Marstek BLE component https://github.com/andrewjswan/esphome-components")
+logging.info("If you like the Marstek BLE component, you can support it with a star ⭐ on GitHub.")
 
 DEPENDENCIES = ["ble_client"]
 MULTI_CONF = True
@@ -18,9 +25,7 @@ CONNECTION_MODE_ON_DEMAND = "on_demand"
 CONNECTION_MODE_PERSISTENT = "persistent"
 
 marstek_ble_ns = cg.esphome_ns.namespace("marstek_ble")
-MarstekBLE = marstek_ble_ns.class_(
-    "MarstekBLE", cg.PollingComponent, ble_client.BLEClientNode
-)
+MarstekBLE = marstek_ble_ns.class_("MarstekBLE", cg.PollingComponent, ble_client.BLEClientNode)
 
 ConnectionMode = marstek_ble_ns.enum("ConnectionMode", is_class=True)
 CONNECTION_MODES = {
@@ -38,16 +43,14 @@ def validate_connection_mode_intervals(config: dict) -> dict:
         if update_interval is None:
             config[CONF_UPDATE_INTERVAL] = cv.TimePeriod(minutes=5)
         elif update_interval < cv.TimePeriod(seconds=60):
-            raise cv.Invalid(
-                "update_interval must be at least 60s when connection_mode is 'on_demand'"
-            )
+            msg = "update_interval must be at least 60s when connection_mode is 'on_demand'"
+            raise cv.Invalid(msg)
     elif mode == CONNECTION_MODE_PERSISTENT:
         if update_interval is None:
             config[CONF_UPDATE_INTERVAL] = cv.TimePeriod(seconds=5)
         elif update_interval < cv.TimePeriod(seconds=1):
-            raise cv.Invalid(
-                "update_interval must be at least 1s when connection_mode is 'persistent'"
-            )
+            msg = "update_interval must be at least 1s when connection_mode is 'persistent'"
+            raise cv.Invalid(msg)
 
     return config
 
@@ -56,12 +59,10 @@ CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
             cv.GenerateID(): cv.declare_id(MarstekBLE),
-            cv.Optional(
-                CONF_CONNECTION_MODE, default=CONNECTION_MODE_ON_DEMAND
-            ): cv.enum(CONNECTION_MODES, lower=True),
-            cv.Optional(
-                CONF_COMMAND_TIMEOUT, default="2s"
-            ): cv.positive_time_period_milliseconds,
+            cv.Optional(CONF_CONNECTION_MODE, default=CONNECTION_MODE_ON_DEMAND): cv.enum(
+                CONNECTION_MODES, lower=True
+            ),
+            cv.Optional(CONF_COMMAND_TIMEOUT, default="2s"): cv.positive_time_period_milliseconds,
             cv.Optional(CONF_UPDATE_INTERVAL): cv.update_interval,
         }
     )
@@ -72,6 +73,7 @@ CONFIG_SCHEMA = cv.All(
 
 
 async def to_code(config: dict) -> None:
+    """Generate C++ code for Marstek BLE hub."""
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     await ble_client.register_ble_node(var, config)

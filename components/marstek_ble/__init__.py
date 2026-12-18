@@ -79,7 +79,7 @@ CONFIG_SCHEMA = cv.All(
 
 def _final_validate(config: dict) -> dict:
     for domain in ("switch", "number", "button"):
-        for entry in fv.platform_entries(domain, DOMAIN):
+        for entry in fv.platform_entries(domain=domain, platform=DOMAIN):
             hub_conf = fv.get_declaring_config(entry[CONF_MARSTEK_BLE_ID])
             if hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
                 msg = f"{DOMAIN} {domain} entities require 'connection_mode: persistent'"

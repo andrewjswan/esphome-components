@@ -51,17 +51,6 @@ CONFIG_SCHEMA = cv.Schema(
 )
 
 
-def _final_validate(config: dict) -> dict:
-    hub_conf = fv.get_declaring_config(config[CONF_MARSTEK_BLE_ID])
-    if hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
-        msg = "marstek_ble button entities require 'connection_mode: persistent'"
-        raise cv.Invalid(msg)
-    return config
-
-
-FINAL_VALIDATE_SCHEMA = cv.Schema(_final_validate)
-
-
 async def to_code(config: dict) -> None:
     """Generate C++ code for Marstek BLE numbers."""
     hub = await cg.get_variable(config[CONF_MARSTEK_BLE_ID])

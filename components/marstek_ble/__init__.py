@@ -1,8 +1,8 @@
 """Marstek BLE component for ESPHome."""
 
-import logging
-
 from __future__ import annotations
+
+import logging
 
 import esphome.codegen as cg
 import esphome.config_validation as cv
@@ -64,7 +64,7 @@ CONFIG_SCHEMA = cv.All(
             ),
             cv.Optional(CONF_COMMAND_TIMEOUT, default="2s"): cv.positive_time_period_milliseconds,
             cv.Optional(CONF_UPDATE_INTERVAL): cv.update_interval,
-        }
+        },
     )
     .extend(ble_client.BLE_CLIENT_SCHEMA)
     .extend(cv.COMPONENT_SCHEMA),

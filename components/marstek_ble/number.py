@@ -35,21 +35,19 @@ NUMBERS = {
     CONF_TOTAL_POWER_LIMIT: (0x17, "set_total_power_limit_number"),
 }
 
-FINAL_VALIDATE_SCHEMA = cv.Schema(
+CONFIG_SCHEMA = cv.Schema(
     {
-        cv.Required(CONF_MARSTEK_BLE_ID): fv.ID(
-            cv.Schema(
-                {
-                    cv.Required(CONF_CONNECTION_MODE): cv.one_of(
-                        CONNECTION_MODE_PERSISTENT,
-                        lower=True,
-                    ),
-                },
-                extra=cv.ALLOW_EXTRA,
-            ),
-        ),
-    },
-    extra=cv.ALLOW_EXTRA,
+        cv.GenerateID(CONF_MARSTEK_BLE_ID): cv.use_id(MarstekBLE),
+        **{
+            cv.Optional(key): number.number_schema(
+                MarstekNumber,
+                unit_of_measurement=UNIT_WATT,
+                device_class=DEVICE_CLASS_POWER,
+                entity_category=ENTITY_CATEGORY_CONFIG,
+            )
+            for key in NUMBERS
+        },
+    }
 )
 
 
@@ -58,7 +56,7 @@ def _final_validate(config: dict) -> dict:
     hub_path = full_config.get_path_for_id(config[CONF_MARSTEK_BLE_ID])[:-1]
     hub_conf = full_config.get_config_for_path(hub_path)
     if hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
-        msg = "marstek_ble button entities require 'connection_mode: persistent'"
+        msg = "marstek_ble number entities require 'connection_mode: persistent'"
         raise cv.Invalid(msg)
     return config
 

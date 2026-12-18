@@ -1,0 +1,11 @@
+substitutions:
+  device: "marstek-ble-esp-idf"
+  name: "marstek-ble-esp-idf"
+  friendly_name: "Marstek BLE ESP-IDF"
+  project_name: "ajs.marstek-ble-test"
+  comment: "Marstek BLE ESP-IDF"
+
+packages:
+  base: !include common/base.yaml
+  framework: !include common/esp-idf.yaml
+  component: !include components/marstek_ble.yaml

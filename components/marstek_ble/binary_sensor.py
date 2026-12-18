@@ -1,8 +1,10 @@
+"""Binary sensor platform for Marstek BLE."""
+
 from __future__ import annotations
 
 import esphome.codegen as cg
-from esphome.components import binary_sensor
 import esphome.config_validation as cv
+from esphome.components import binary_sensor
 from esphome.const import (
     DEVICE_CLASS_CONNECTIVITY,
     DEVICE_CLASS_POWER,
@@ -55,11 +57,12 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_ADAPTIVE_MODE): binary_sensor.binary_sensor_schema(
             entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
         ),
-    }
+    },
 )
 
 
 async def to_code(config: dict) -> None:
+    """Generate C++ code for Marstek BLE binary sensors."""
     hub = await cg.get_variable(config[CONF_MARSTEK_BLE_ID])
 
     for key, setter in BINARY_SENSORS.items():

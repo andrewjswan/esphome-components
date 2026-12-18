@@ -404,9 +404,11 @@ void MarstekBLE::send_next_command_() {
                                frame.size(), frame.data(), ESP_GATT_WRITE_TYPE_RSP, ESP_GATT_AUTH_REQ_NONE);
   if (err != ESP_OK) {
     ESP_LOGW(TAG, "[%s] Failed to write cmd 0x%02X, err=%d", this->parent_->address_str().c_str(), item.cmd, err);
+#ifdef USE_MARSTEK_BLE_ON_DEMAND
     if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
       this->finish_session_();
     }
+#endif
     return;
   }
 

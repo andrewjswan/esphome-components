@@ -1,10 +1,12 @@
+"""Button platform for Marstek BLE."""
+
 from __future__ import annotations
 
 import esphome.codegen as cg
-from esphome.components import button
 import esphome.config_validation as cv
-from esphome.const import DEVICE_CLASS_RESTART, ENTITY_CATEGORY_CONFIG
 import esphome.final_validate as fv
+from esphome.components import button
+from esphome.const import DEVICE_CLASS_RESTART, ENTITY_CATEGORY_CONFIG
 
 from . import (
     CONF_CONNECTION_MODE,
@@ -18,7 +20,9 @@ DEPENDENCIES = ["marstek_ble"]
 MULTI_CONF = True
 
 MarstekButton = marstek_ble_ns.class_(
-    "MarstekButton", button.Button, cg.Parented.template(MarstekBLE)
+    "MarstekButton",
+    button.Button,
+    cg.Parented.template(MarstekBLE),
 )
 
 CONF_REBOOT = "reboot"
@@ -31,7 +35,7 @@ CONFIG_SCHEMA = cv.Schema(
             device_class=DEVICE_CLASS_RESTART,
             entity_category=ENTITY_CATEGORY_CONFIG,
         ),
-    }
+    },
 )
 
 
@@ -40,9 +44,8 @@ def _final_validate(config: dict) -> dict:
     hub_path = full_config.get_path_for_id(config[CONF_MARSTEK_BLE_ID])[:-1]
     hub_conf = full_config.get_config_for_path(hub_path)
     if hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
-        raise cv.Invalid(
-            "marstek_ble button entities require 'connection_mode: persistent'"
-        )
+        msg = "marstek_ble button entities require 'connection_mode: persistent'"
+        raise cv.Invalid(msg)
     return config
 
 
@@ -50,6 +53,7 @@ FINAL_VALIDATE_SCHEMA = _final_validate
 
 
 async def to_code(config: dict) -> None:
+    """Generate C++ code for Marstek BLE buttons."""
     hub = await cg.get_variable(config[CONF_MARSTEK_BLE_ID])
 
     if button_config := config.get(CONF_REBOOT):

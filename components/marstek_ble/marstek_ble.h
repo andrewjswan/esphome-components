@@ -112,6 +112,8 @@ class MarstekBLE final : public PollingComponent, public ble_client::BLEClientNo
   SUB_SENSOR(total_energy_charged)
   SUB_SENSOR(total_energy_discharged)
   SUB_SENSOR(adaptive_power_out)
+  SUB_SENSOR(monthly_energy_charged)
+  SUB_SENSOR(monthly_energy_discharged)
 #endif
 
 #ifdef USE_BINARY_SENSOR

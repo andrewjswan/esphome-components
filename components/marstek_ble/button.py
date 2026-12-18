@@ -6,7 +6,7 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 import esphome.final_validate as fv
 from esphome.components import button
-from esphome.const import DEVICE_CLASS_RESTART, ENTITY_CATEGORY_CONFIG
+from esphome.const import DEVICE_CLASS_RESTART
 
 from . import (
     CONF_CONNECTION_MODE,
@@ -39,17 +39,22 @@ CONFIG_SCHEMA = cv.Schema(
 )
 
 
-def _final_validate(config: dict) -> dict:
-    full_config = fv.full_config.get()
-    hub_path = full_config.get_path_for_id(config[CONF_MARSTEK_BLE_ID])[:-1]
-    hub_conf = full_config.get_config_for_path(hub_path)
-    if hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
-        msg = "marstek_ble button entities require 'connection_mode: persistent'"
-        raise cv.Invalid(msg)
-    return config
-
-
-FINAL_VALIDATE_SCHEMA = _final_validate
+FINAL_VALIDATE_SCHEMA = fv.Schema(
+    {
+        cv.Required(CONF_MARSTEK_BLE_ID): fv.id(
+            cv.Schema(
+                {
+                    cv.Required(CONF_CONNECTION_MODE): cv.one_of(
+                        CONNECTION_MODE_PERSISTENT,
+                        lower=True,
+                    ),
+                },
+                extra=cv.ALLOW_EXTRA,
+            ),
+        ),
+    },
+    extra=cv.ALLOW_EXTRA,
+)
 
 
 async def to_code(config: dict) -> None:

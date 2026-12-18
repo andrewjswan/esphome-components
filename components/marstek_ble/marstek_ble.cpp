@@ -148,7 +148,7 @@ void MarstekBLE::loop() {
 }
 
 void MarstekBLE::dump_config() {
-  ESP_LOGCONFIG(TAG, "Marstek BLE:");
+  ESP_LOGCONFIG(TAG, "Marstek BLE version: %s", MARSTEK_BLE_VERSION);
   ESP_LOGCONFIG(TAG, "  Connection Mode: %s",
                 this->connection_mode_ == ConnectionMode::ON_DEMAND ? LOG_STR_LITERAL("on_demand")
                                                                     : LOG_STR_LITERAL("persistent"));

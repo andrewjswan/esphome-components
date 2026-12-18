@@ -60,7 +60,7 @@ CONFIG_SCHEMA = cv.All(
         {
             cv.GenerateID(): cv.declare_id(MarstekBLE),
             cv.Optional(CONF_CONNECTION_MODE, default=CONNECTION_MODE_ON_DEMAND): cv.enum(
-                CONNECTION_MODES, lower=True
+                CONNECTION_MODES, lower=True,
             ),
             cv.Optional(CONF_COMMAND_TIMEOUT, default="2s"): cv.positive_time_period_milliseconds,
             cv.Optional(CONF_UPDATE_INTERVAL): cv.update_interval,

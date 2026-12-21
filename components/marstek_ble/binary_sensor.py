@@ -11,7 +11,7 @@ from esphome.const import (
     ENTITY_CATEGORY_DIAGNOSTIC,
 )
 
-from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA, MarstekBLE
+from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA
 
 DEPENDENCIES = ["marstek_ble"]
 

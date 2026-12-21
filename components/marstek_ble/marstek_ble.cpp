@@ -92,7 +92,7 @@ void MarstekBLE::process_connect_queue_() {
   }
   active_connecting_ = connect_queue_.front();
   connect_queue_.pop_front();
-  ESP_LOGD(TAG, "[%s] Starting BLE connection from queue", active_connecting_->parent_->address_str().c_str());
+  ESP_LOGD(TAG, "[%s] Starting BLE connection from queue", active_connecting_->parent_->address_str());
   active_connecting_->parent_->set_enabled(true);
 }
 
@@ -115,7 +115,7 @@ void MarstekBLE::update() {
   if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
     if (!this->cmd_queue_.empty() || this->waiting_response_ || active_connecting_ == this) {
       ESP_LOGD(TAG, "[%s] Previous on-demand session still active, skipping cycle",
-               this->parent_->address_str().c_str());
+               this->parent_->address_str());
       return;
     }
     this->enqueue_poll_commands_();
@@ -132,7 +132,7 @@ void MarstekBLE::update() {
     return;
   }
   if (!this->cmd_queue_.empty() || this->waiting_response_) {
-    ESP_LOGV(TAG, "[%s] Command queue busy, skipping poll cycle", this->parent_->address_str().c_str());
+    ESP_LOGV(TAG, "[%s] Command queue busy, skipping poll cycle", this->parent_->address_str());
     return;
   }
   this->enqueue_poll_commands_();
@@ -143,7 +143,7 @@ void MarstekBLE::update() {
 void MarstekBLE::loop() {
   if (this->waiting_response_) {
     if (App.get_loop_component_start_time() - this->command_sent_time_ > this->command_timeout_ms_) {
-      ESP_LOGW(TAG, "[%s] Timeout waiting for response to cmd 0x%02X", this->parent_->address_str().c_str(),
+      ESP_LOGW(TAG, "[%s] Timeout waiting for response to cmd 0x%02X", this->parent_->address_str(),
                this->expected_cmd_);
       this->waiting_response_ = false;
 #ifdef USE_MARSTEK_BLE_ON_DEMAND
@@ -250,7 +250,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
   switch (event) {
     case ESP_GATTC_OPEN_EVT: {
       if (param->open.status != ESP_GATT_OK) {
-        ESP_LOGW(TAG, "[%s] Failed to open GATT connection, status=%d", this->parent_->address_str().c_str(),
+        ESP_LOGW(TAG, "[%s] Failed to open GATT connection, status=%d", this->parent_->address_str(),
                  param->open.status);
         this->finish_session_();
       }
@@ -258,7 +258,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
     }
 
     case ESP_GATTC_DISCONNECT_EVT: {
-      ESP_LOGD(TAG, "[%s] Disconnected (reason=%d)", this->parent_->address_str().c_str(), param->disconnect.reason);
+      ESP_LOGD(TAG, "[%s] Disconnected (reason=%d)", this->parent_->address_str(), param->disconnect.reason);
       this->char_write_handle_ = 0;
       this->char_notify_handle_ = 0;
       this->cccd_handle_ = 0;
@@ -288,7 +288,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
     case ESP_GATTC_SEARCH_CMPL_EVT: {
       auto *write_chr = this->parent_->get_characteristic(MARSTEK_SERVICE_UUID, MARSTEK_WRITE_CHAR_UUID);
       if (write_chr == nullptr) {
-        ESP_LOGE(TAG, "[%s] Write characteristic 0xFF01 not found", this->parent_->address_str().c_str());
+        ESP_LOGE(TAG, "[%s] Write characteristic 0xFF01 not found", this->parent_->address_str());
         this->finish_session_();
         break;
       }
@@ -296,7 +296,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
 
       auto *notify_chr = this->parent_->get_characteristic(MARSTEK_SERVICE_UUID, MARSTEK_NOTIFY_CHAR_UUID);
       if (notify_chr == nullptr) {
-        ESP_LOGE(TAG, "[%s] Notify characteristic 0xFF02 not found", this->parent_->address_str().c_str());
+        ESP_LOGE(TAG, "[%s] Notify characteristic 0xFF02 not found", this->parent_->address_str());
         this->finish_session_();
         break;
       }
@@ -310,7 +310,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
       esp_err_t status = esp_ble_gattc_register_for_notify(this->parent_->get_gattc_if(),
                                                            this->parent_->get_remote_bda(), this->char_notify_handle_);
       if (status != ESP_OK) {
-        ESP_LOGE(TAG, "[%s] register_for_notify failed, status=%d", this->parent_->address_str().c_str(), status);
+        ESP_LOGE(TAG, "[%s] register_for_notify failed, status=%d", this->parent_->address_str(), status);
         this->finish_session_();
       }
       break;
@@ -318,7 +318,7 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
 
     case ESP_GATTC_REG_FOR_NOTIFY_EVT: {
       if (param->reg_for_notify.status != ESP_GATT_OK) {
-        ESP_LOGE(TAG, "[%s] REG_FOR_NOTIFY failed, status=%d", this->parent_->address_str().c_str(),
+        ESP_LOGE(TAG, "[%s] REG_FOR_NOTIFY failed, status=%d", this->parent_->address_str(),
                  param->reg_for_notify.status);
         this->finish_session_();
         break;
@@ -354,11 +354,11 @@ void MarstekBLE::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t g
 #ifdef USE_MARSTEK_BLE_PERSISTENT
 void MarstekBLE::queue_write_command(uint8_t cmd, const std::vector<uint8_t> &payload) {
   if (this->connection_mode_ != ConnectionMode::PERSISTENT) {
-    ESP_LOGW(TAG, "[%s] Control commands are only supported in persistent mode", this->parent_->address_str().c_str());
+    ESP_LOGW(TAG, "[%s] Control commands are only supported in persistent mode", this->parent_->address_str());
     return;
   }
   if (this->node_state != esp32_ble_tracker::ClientState::ESTABLISHED) {
-    ESP_LOGW(TAG, "[%s] Cannot send command 0x%02X: BLE not connected", this->parent_->address_str().c_str(), cmd);
+    ESP_LOGW(TAG, "[%s] Cannot send command 0x%02X: BLE not connected", this->parent_->address_str(), cmd);
     return;
   }
   this->cmd_queue_.push_front(CommandItem{cmd, payload, true});
@@ -398,13 +398,13 @@ void MarstekBLE::send_next_command_() {
   }
   frame.push_back(checksum);
 
-  ESP_LOGV(TAG, "[%s] TX cmd=0x%02X (%zu bytes)", this->parent_->address_str().c_str(), item.cmd, frame.size());
+  ESP_LOGV(TAG, "[%s] TX cmd=0x%02X (%zu bytes)", this->parent_->address_str(), item.cmd, frame.size());
 
   esp_err_t err =
       esp_ble_gattc_write_char(this->parent_->get_gattc_if(), this->parent_->get_conn_id(), this->char_write_handle_,
                                frame.size(), frame.data(), ESP_GATT_WRITE_TYPE_RSP, ESP_GATT_AUTH_REQ_NONE);
   if (err != ESP_OK) {
-    ESP_LOGW(TAG, "[%s] Failed to write cmd 0x%02X, err=%d", this->parent_->address_str().c_str(), item.cmd, err);
+    ESP_LOGW(TAG, "[%s] Failed to write cmd 0x%02X, err=%d", this->parent_->address_str(), item.cmd, err);
 #ifdef USE_MARSTEK_BLE_ON_DEMAND
     if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
       this->finish_session_();
@@ -460,7 +460,7 @@ void MarstekBLE::process_incoming_data_(const uint8_t *data, uint16_t len) {
 
     uint8_t actual_xor = this->rx_buffer_[frame_len - 1];
     if (expected_xor != actual_xor) {
-      ESP_LOGW(TAG, "[%s] Checksum mismatch: expected 0x%02X, got 0x%02X", this->parent_->address_str().c_str(),
+      ESP_LOGW(TAG, "[%s] Checksum mismatch: expected 0x%02X, got 0x%02X", this->parent_->address_str(),
                expected_xor, actual_xor);
       this->rx_buffer_.erase(this->rx_buffer_.begin());
       continue;
@@ -470,7 +470,7 @@ void MarstekBLE::process_incoming_data_(const uint8_t *data, uint16_t len) {
     const uint8_t *payload = this->rx_buffer_.data() + 4;
     size_t payload_len = frame_len - 5;
 
-    ESP_LOGV(TAG, "[%s] RX cmd=0x%02X payload_len=%zu", this->parent_->address_str().c_str(), cmd, payload_len);
+    ESP_LOGV(TAG, "[%s] RX cmd=0x%02X payload_len=%zu", this->parent_->address_str(), cmd, payload_len);
     this->parse_frame_(cmd, payload, payload_len);
 
     this->rx_buffer_.erase(this->rx_buffer_.begin(), this->rx_buffer_.begin() + frame_len);
@@ -536,7 +536,7 @@ void MarstekBLE::parse_frame_(uint8_t cmd, const uint8_t *payload, size_t len) {
       this->parse_local_api_status_(payload, len);
       break;
     default:
-      ESP_LOGV(TAG, "[%s] Received ack or unhandled cmd=0x%02X", this->parent_->address_str().c_str(), cmd);
+      ESP_LOGV(TAG, "[%s] Received ack or unhandled cmd=0x%02X", this->parent_->address_str(), cmd);
       break;
   }
 }
@@ -654,7 +654,7 @@ bool MarstekBLE::has_local_api_entities_() const {
 }
 void MarstekBLE::parse_runtime_info_(const uint8_t *payload, size_t len) {
   if (len < 37) {
-    ESP_LOGW(TAG, "[%s] Runtime info payload too short: %zu bytes", this->parent_->address_str().c_str(), len);
+    ESP_LOGW(TAG, "[%s] Runtime info payload too short: %zu bytes", this->parent_->address_str(), len);
     return;
   }
 
@@ -711,7 +711,7 @@ void MarstekBLE::parse_runtime_info_(const uint8_t *payload, size_t len) {
 
 void MarstekBLE::parse_bms_data_(const uint8_t *payload, size_t len) {
   if (len < 80) {
-    ESP_LOGW(TAG, "[%s] BMS data payload too short: %zu bytes", this->parent_->address_str().c_str(), len);
+    ESP_LOGW(TAG, "[%s] BMS data payload too short: %zu bytes", this->parent_->address_str(), len);
     return;
   }
 
@@ -834,7 +834,7 @@ void MarstekBLE::parse_wifi_ssid_(const uint8_t *payload, size_t len) {
 
 void MarstekBLE::parse_timer_info_(const uint8_t *payload, size_t len) {
   if (len < 40) {
-    ESP_LOGW(TAG, "[%s] Timer info payload too short: %zu bytes", this->parent_->address_str().c_str(), len);
+    ESP_LOGW(TAG, "[%s] Timer info payload too short: %zu bytes", this->parent_->address_str(), len);
     return;
   }
 

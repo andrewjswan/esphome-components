@@ -29,7 +29,6 @@ from esphome.const import (
 
 from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA
 
-
 DEPENDENCIES = ["marstek_ble"]
 
 CONF_BATTERY_SOC = "battery_soc"

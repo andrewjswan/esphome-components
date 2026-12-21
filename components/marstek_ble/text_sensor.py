@@ -7,7 +7,7 @@ import esphome.config_validation as cv
 from esphome.components import text_sensor
 from esphome.const import ENTITY_CATEGORY_DIAGNOSTIC
 
-from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA, MarstekBLE
+from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA
 
 DEPENDENCIES = ["marstek_ble"]
 

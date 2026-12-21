@@ -18,6 +18,7 @@ External components for ESPHome
 - :material-account-hard-hat: __[NerdMiner]__ – This component let you try to reach a bitcoin block with a small piece of hardware.
 - :material-account-hard-hat: __[Duco]__ – This component let you try to reach a Duco Coin with a small piece of hardware.
 - :material-battery-charging: __[Marstek]__ – Lightweight local UDP monitor for Marstek energy storage systems (battery level, grid connection status, and power metrics).
+- :material-bluetooth-connect: __[Marstek BLE]__ – Local Bluetooth Low Energy (BLE) monitoring and control for Marstek energy storage systems (Venus E Mini, Venus E 3.0).
 - :material-webhook: __[WebSocket Client]__ – Component allows your ESPHome node to connect as a client to an external WebSocket server.
 - :material-swap-horizontal: __[UDP Relay]__ – Forwards UDP datagrams (including subnet broadcasts) between a local device and a remote requester across routed/NAT subnets.
 - :material-ghost: __[Shadow]__ – Allows you to run heavy C++ code in a background FreeRTOS task and safely trigger ESPHome actions on the main loop.
@@ -32,6 +33,7 @@ External components for ESPHome
   [NerdMiner]: nerdminer.md
   [Music Leds / Sound Reactive]: music-leds.md
   [Marstek]: marstek.md
+  [Marstek BLE]: marstek_ble.md
   [WebSocket Client]: websocket_client.md
   [UDP Relay]: udp_relay.md
   [CUBIC CM1106]: https://esphome.io/components/sensor/cm1106/

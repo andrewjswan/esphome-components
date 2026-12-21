@@ -18,6 +18,7 @@ External components for ESPHome
 - [NerdMiner](https://andrewjswan.github.io/esphome-components/nerdminer/)
 - [Music Leds / Sound Reactive](https://andrewjswan.github.io/esphome-components/music-leds/)
 - [Marstek](https://andrewjswan.github.io/esphome-components/marstek/)
+- [Marstek BLE](https://andrewjswan.github.io/esphome-components/marstek_ble/)
 - [WebSocket Client](https://andrewjswan.github.io/esphome-components/websocket_client/)
 - [UDP Relay](https://andrewjswan.github.io/esphome-components/udp_relay/)
 - [CUBIC CM1106 Single Beam NDIR CO2 Sensor Module](https://esphome.io/components/sensor/cm1106.html)

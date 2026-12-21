@@ -44,11 +44,11 @@ sensor:
 
 #### Configuration Variables
 
-- **id** (*Optional*, ID): Manually specify the ID used for code generation.
+- **id** (Optional, [ID](https://esphome.io/guides/configuration-types/#id)): Manually specify the ID used for code generation.
 - **ip_address** (**Required**, IPv4 address): IP address of the Marstek device (or a `udp_relay` node).
-- **port** (*Optional*, int): UDP port configured in Marstek Open API. Defaults to `30000`.
-- **query_id** (*Optional*, int): JSON-RPC request ID used to filter responses from other UDP clients on the same port. Defaults to `555`.
-- **update_interval** (*Optional*, Time): Interval between status queries. Defaults to `60s`. Values below `30s` are not recommended to avoid overloading the device's Wi-Fi stack.
+- **port** (Optional, int): UDP port configured in Marstek Open API. Defaults to `30000`.
+- **query_id** (Optional, int): JSON-RPC request ID used to filter responses from other UDP clients on the same port. Defaults to `555`.
+- **update_interval** (Optional, [Time](https://esphome.io/guides/configuration-types/#time)): Interval between status queries. Defaults to `60s`. Values below `30s` are not recommended to avoid overloading the device's Wi-Fi stack.
 
 ### Multiple Instances
 
@@ -92,12 +92,12 @@ sensor:
 
 ### Binary Sensors
 
-- **grid_connected** (*Optional*): Reports `ON` when AC grid power is present (station is drawing power from the grid, or battery is full and not discharging) and `OFF` when running on battery power. All options from [Binary Sensor](https://esphome.io/components/binary_sensor/).
+- **grid_connected** (Optional): Reports `ON` when AC grid power is present (station is drawing power from the grid, or battery is full and not discharging) and `OFF` when running on battery power. All options from [Binary Sensor](https://esphome.io/components/binary_sensor/).
 
 ### Sensors
 
-- **battery_level** (*Optional*): Current state of charge (`%`). All options from [Sensor](https://esphome.io/components/sensor/).
-- **ongrid_power** (*Optional*): Active power on the AC grid input (`W`). All options from [Sensor](https://esphome.io/components/sensor/).
-- **offgrid_power** (*Optional*): Active power on the off-grid / UPS output (`W`). All options from [Sensor](https://esphome.io/components/sensor/).
-- **battery_power** (*Optional*): Battery charge/discharge power (`W`, negative while charging, positive while discharging). All options from [Sensor](https://esphome.io/components/sensor/).
-- **battery_capacity** (*Optional*): Remaining battery energy capacity (`Wh`). All options from [Sensor](https://esphome.io/components/sensor/).
+- **battery_level** (Optional): Current state of charge (`%`). All options from [Sensor](https://esphome.io/components/sensor/).
+- **ongrid_power** (Optional): Active power on the AC grid input (`W`). All options from [Sensor](https://esphome.io/components/sensor/).
+- **offgrid_power** (Optional): Active power on the off-grid / UPS output (`W`). All options from [Sensor](https://esphome.io/components/sensor/).
+- **battery_power** (Optional): Battery charge/discharge power (`W`, negative while charging, positive while discharging). All options from [Sensor](https://esphome.io/components/sensor/).
+- **battery_capacity** (Optional): Remaining battery energy capacity (`Wh`). All options from [Sensor](https://esphome.io/components/sensor/).

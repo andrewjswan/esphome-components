@@ -116,10 +116,10 @@ async def to_code(config: dict) -> None:
     await ble_client.register_ble_node(var, config)
 
     mode = config[CONF_CONNECTION_MODE]
-    if mode is ConnectionMode.ON_DEMAND:
+    if mode == CONNECTION_MODE_ON_DEMAND:
         cg.add_define("USE_MARSTEK_BLE_ON_DEMAND")
-    elif mode is ConnectionMode.PERSISTENT:
+    elif mode == CONNECTION_MODE_PERSISTENT:
         cg.add_define("USE_MARSTEK_BLE_PERSISTENT")
 
-    cg.add(var.set_connection_mode(mode))
+    cg.add(var.set_connection_mode(CONNECTION_MODES[mode]))
     cg.add(var.set_command_timeout(config[CONF_COMMAND_TIMEOUT]))

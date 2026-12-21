@@ -4,15 +4,14 @@ from __future__ import annotations
 
 import esphome.codegen as cg
 import esphome.config_validation as cv
-import esphome.final_validate as fv
 from esphome.components import switch
 from esphome.const import ENTITY_CATEGORY_CONFIG
 
 from . import (
-    CONF_CONNECTION_MODE,
     CONF_MARSTEK_BLE_ID,
-    CONNECTION_MODE_PERSISTENT,
+    MARSTEK_BLE_DEVICE_SCHEMA,
     MarstekBLE,
+    final_validate_device_schema,
     marstek_ble_ns,
 )
 
@@ -37,7 +36,6 @@ SWITCHES = {
 
 CONFIG_SCHEMA = cv.Schema(
     {
-        cv.GenerateID(CONF_MARSTEK_BLE_ID): cv.use_id(MarstekBLE),
         **{
             cv.Optional(key): switch.switch_schema(
                 MarstekSwitch,
@@ -46,6 +44,11 @@ CONFIG_SCHEMA = cv.Schema(
             for key in SWITCHES
         },
     },
+).extend(MARSTEK_BLE_DEVICE_SCHEMA)
+
+FINAL_VALIDATE_SCHEMA = final_validate_device_schema(
+    "marstek_ble switch",
+    require_persistent=True,
 )
 
 

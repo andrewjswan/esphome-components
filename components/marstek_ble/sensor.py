@@ -27,7 +27,8 @@ from esphome.const import (
     UNIT_WATT_HOURS,
 )
 
-from . import CONF_MARSTEK_BLE_ID, MarstekBLE
+from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA
+
 
 DEPENDENCIES = ["marstek_ble"]
 MULTI_CONF = True
@@ -64,7 +65,6 @@ CELL_VOLTAGE_SENSORS = [f"cell_{i}_voltage" for i in range(1, 17)]
 
 CONFIG_SCHEMA = cv.Schema(
     {
-        cv.GenerateID(CONF_MARSTEK_BLE_ID): cv.use_id(MarstekBLE),
         cv.Optional(CONF_BATTERY_SOC): sensor.sensor_schema(
             unit_of_measurement=UNIT_PERCENT,
             accuracy_decimals=0,
@@ -246,7 +246,8 @@ CONFIG_SCHEMA = cv.Schema(
             for key in CELL_VOLTAGE_SENSORS
         },
     },
-)
+).extend(MARSTEK_BLE_DEVICE_SCHEMA)
+
 SENSORS = {
     CONF_BATTERY_SOC: "set_battery_soc_sensor",
     CONF_BATTERY_SOH: "set_battery_soh_sensor",

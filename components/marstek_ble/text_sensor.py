@@ -7,7 +7,7 @@ import esphome.config_validation as cv
 from esphome.components import text_sensor
 from esphome.const import ENTITY_CATEGORY_DIAGNOSTIC
 
-from . import CONF_MARSTEK_BLE_ID, MarstekBLE
+from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA, MarstekBLE
 
 DEPENDENCIES = ["marstek_ble"]
 MULTI_CONF = True
@@ -55,7 +55,6 @@ DIAGNOSTIC_KEYS = {
 
 CONFIG_SCHEMA = cv.Schema(
     {
-        cv.GenerateID(CONF_MARSTEK_BLE_ID): cv.use_id(MarstekBLE),
         **{
             cv.Optional(key): text_sensor.text_sensor_schema(
                 entity_category=(ENTITY_CATEGORY_DIAGNOSTIC if key in DIAGNOSTIC_KEYS else cv.UNDEFINED),
@@ -63,7 +62,7 @@ CONFIG_SCHEMA = cv.Schema(
             for key in TEXT_SENSORS
         },
     },
-)
+).extend(MARSTEK_BLE_DEVICE_SCHEMA)
 
 
 async def to_code(config: dict) -> None:

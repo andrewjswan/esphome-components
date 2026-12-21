@@ -11,7 +11,7 @@ from esphome.const import (
     ENTITY_CATEGORY_DIAGNOSTIC,
 )
 
-from . import CONF_MARSTEK_BLE_ID, MarstekBLE
+from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA, MarstekBLE
 
 DEPENDENCIES = ["marstek_ble"]
 MULTI_CONF = True
@@ -34,7 +34,6 @@ BINARY_SENSORS = {
 
 CONFIG_SCHEMA = cv.Schema(
     {
-        cv.GenerateID(CONF_MARSTEK_BLE_ID): cv.use_id(MarstekBLE),
         cv.Optional(CONF_WIFI_CONNECTED): binary_sensor.binary_sensor_schema(
             device_class=DEVICE_CLASS_CONNECTIVITY,
             entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
@@ -58,7 +57,7 @@ CONFIG_SCHEMA = cv.Schema(
             entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
         ),
     },
-)
+).extend(MARSTEK_BLE_DEVICE_SCHEMA)
 
 
 async def to_code(config: dict) -> None:

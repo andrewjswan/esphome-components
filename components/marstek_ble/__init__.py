@@ -37,6 +37,12 @@ CONNECTION_MODES = {
     CONNECTION_MODE_PERSISTENT: ConnectionMode.PERSISTENT,
 }
 
+MARSTEK_BLE_DEVICE_SCHEMA = cv.Schema(
+    {
+        cv.GenerateID(CONF_MARSTEK_BLE_ID): cv.use_id(MarstekBLE),
+    },
+)
+
 
 def validate_connection_mode_intervals(config: dict) -> dict:
     """Validate update_interval constraints based on connection_mode."""
@@ -59,6 +65,32 @@ def validate_connection_mode_intervals(config: dict) -> dict:
     return config
 
 
+def final_validate_device_schema(
+    name: str,
+    *,
+    marstek_ble_id: str = CONF_MARSTEK_BLE_ID,
+    require_persistent: bool = False,
+) -> cv.Schema:
+    """Validate hub configuration constraints for Marstek BLE child platforms."""
+
+    def validate_connection_mode(value: str) -> str:
+        if value != CONNECTION_MODE_PERSISTENT:
+            msg = f"Component {name} requires 'connection_mode: persistent' for the hub referenced by {marstek_ble_id}"
+            raise cv.Invalid(msg)
+        return value
+
+    def validate_hub(hub_config: dict) -> dict:
+        hub_schema = {}
+        if require_persistent:
+            hub_schema[cv.Required(CONF_CONNECTION_MODE)] = validate_connection_mode
+        return cv.Schema(hub_schema, extra=cv.ALLOW_EXTRA)(hub_config)
+
+    return cv.Schema(
+        {cv.Required(marstek_ble_id): fv.id_declaration_match_schema(validate_hub)},
+        extra=cv.ALLOW_EXTRA,
+    )
+
+
 CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
@@ -75,21 +107,6 @@ CONFIG_SCHEMA = cv.All(
     .extend(cv.COMPONENT_SCHEMA),
     validate_connection_mode_intervals,
 )
-
-
-def _final_validate(config: dict) -> dict:
-    full_config = fv.full_config.get()
-    hubs_by_id = {hub[CONF_ID]: hub for hub in full_config.get(DOMAIN, [])}
-
-    for domain in ("switch", "number", "button"):
-        for entry in fv.platform_entries(domain=domain, platform=DOMAIN):
-            hub_conf = hubs_by_id.get(entry[CONF_MARSTEK_BLE_ID])
-            if hub_conf is not None and hub_conf.get(CONF_CONNECTION_MODE) != CONNECTION_MODE_PERSISTENT:
-                msg = f"{DOMAIN} {domain} entities require 'connection_mode: persistent'"
-                raise cv.Invalid(msg)
-    return config
-
-FINAL_VALIDATE_SCHEMA = cv.Schema(_final_validate)
 
 
 async def to_code(config: dict) -> None:

@@ -1,5 +1,6 @@
 #include "marstek_ble.h"
 
+#include "esphome/core/application.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 
@@ -141,7 +142,7 @@ void MarstekBLE::update() {
 
 void MarstekBLE::loop() {
   if (this->waiting_response_) {
-    if (millis() - this->command_sent_time_ > this->command_timeout_ms_) {
+    if (App.get_loop_component_start_time() - this->command_sent_time_ > this->command_timeout_ms_) {
       ESP_LOGW(TAG, "[%s] Timeout waiting for response to cmd 0x%02X", this->parent_->address_str().c_str(),
                this->expected_cmd_);
       this->waiting_response_ = false;
@@ -546,6 +547,7 @@ bool MarstekBLE::has_runtime_entities_() const {
       this->solar_power_sensor_ != nullptr || this->temperature_low_sensor_ != nullptr ||
       this->temperature_high_sensor_ != nullptr || this->power_rating_sensor_ != nullptr ||
       this->daily_energy_charged_sensor_ != nullptr || this->daily_energy_discharged_sensor_ != nullptr ||
+      this->monthly_energy_charged_sensor_ != nullptr || this->monthly_energy_discharged_sensor_ != nullptr ||
       this->total_energy_charged_sensor_ != nullptr || this->total_energy_discharged_sensor_ != nullptr) {
     return true;
   }

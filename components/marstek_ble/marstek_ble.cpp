@@ -1,6 +1,7 @@
 #include "marstek_ble.h"
 
 #include "esphome/core/application.h"
+#include "esphome/core/defines.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 

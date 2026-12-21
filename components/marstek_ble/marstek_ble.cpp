@@ -114,8 +114,7 @@ void MarstekBLE::update() {
 #ifdef USE_MARSTEK_BLE_ON_DEMAND
   if (this->connection_mode_ == ConnectionMode::ON_DEMAND) {
     if (!this->cmd_queue_.empty() || this->waiting_response_ || active_connecting_ == this) {
-      ESP_LOGD(TAG, "[%s] Previous on-demand session still active, skipping cycle",
-               this->parent_->address_str());
+      ESP_LOGD(TAG, "[%s] Previous on-demand session still active, skipping cycle", this->parent_->address_str());
       return;
     }
     this->enqueue_poll_commands_();
@@ -460,8 +459,8 @@ void MarstekBLE::process_incoming_data_(const uint8_t *data, uint16_t len) {
 
     uint8_t actual_xor = this->rx_buffer_[frame_len - 1];
     if (expected_xor != actual_xor) {
-      ESP_LOGW(TAG, "[%s] Checksum mismatch: expected 0x%02X, got 0x%02X", this->parent_->address_str(),
-               expected_xor, actual_xor);
+      ESP_LOGW(TAG, "[%s] Checksum mismatch: expected 0x%02X, got 0x%02X", this->parent_->address_str(), expected_xor,
+               actual_xor);
       this->rx_buffer_.erase(this->rx_buffer_.begin());
       continue;
     }

@@ -99,6 +99,7 @@ nav:
       - Music Leds | Sound Reactive: music-leds.md
       - NerdMiner: nerdminer.md
       - Marstek: marstek.md
+      - Marstek BLE: marstek_ble.md
       - WebSocket Client: websocket_client.md
       - UDP Relay: udp_relay.md
   - Additionals: additionals.md

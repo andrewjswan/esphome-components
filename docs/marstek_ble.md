@@ -1,6 +1,6 @@
 ## Marstek BLE Component
 
-The marstek_ble component enables local monitoring and control of Marstek energy storage devices (such as Venus E Mini and Venus E 3.0) over Bluetooth Low Energy (BLE) without relying on cloud servers or the UDP Open API.
+The `marstek_ble` component enables local monitoring and control of Marstek energy storage devices (such as Venus E Mini and Venus E 3.0) over Bluetooth Low Energy (BLE) without relying on cloud servers or the UDP Open API.
 It uses standard ESPHome `esp32_ble_tracker` and `ble_client` components, serializes connection attempts across multiple stations, and polls only the registers required by entities configured in your YAML.
 
 ### Prerequisites
@@ -61,7 +61,7 @@ sensor:
 - **ble_client_id** (**Required**, [ID](https://esphome.io/guides/configuration-types/#id)): ID of the `ble_client` connected to the Marstek device.
 - **connection_mode** (Optional, string): Connection strategy (`on_demand` or `persistent`). Defaults to `on_demand`.
 - **command_timeout** (Optional, [Time](https://esphome.io/guides/configuration-types/#time)): Timeout while waiting for a response frame from the device. Defaults to **2s**.
-- **update_interval** (Optional, [Time](https://esphome.io/guides/configuration-types/#time)): Polling interval. Defaults to **5min*** (minimum 60s) in `on_demand mode` and **5s*** (minimum 1s) in `persistent` mode.
+- **update_interval** (Optional, [Time](https://esphome.io/guides/configuration-types/#time)): Polling interval. Defaults to **5min** (minimum 60s) in `on_demand mode` and **5s** (minimum 1s) in `persistent` mode.
 
 
 #### Persistent Mode & Multiple Instances
@@ -111,7 +111,7 @@ button:
 
 ##### Binary Sensors
 
-All binary sensors support standard options from [Binary Sensor](https://esphome.io/components/binary_sensor/) and accept `marstek_ble_id** (Optional, ID):
+All binary sensors support standard options from [Binary Sensor](https://esphome.io/components/binary_sensor/) and accept `marstek_ble_id` (Optional, ID):
 
 - **wifi_connected** (Optional): Reports ON when the station is connected to Wi-Fi.
 - **mqtt_connected** (Optional): Reports ON when the station is connected to the cloud MQTT broker.
@@ -122,7 +122,7 @@ All binary sensors support standard options from [Binary Sensor](https://esphome
 
 ##### Text Sensors
 
-All text sensors support standard options from [Text Sensor](https://esphome.io/components/text_sensor/) and accept `marstek_ble_id** (Optional, ID):
+All text sensors support standard options from [Text Sensor](https://esphome.io/components/text_sensor/) and accept `marstek_ble_id` (Optional, ID):
 - **battery_state** (Optional): Current battery state (charging, discharging, or inactive).
 - **work_mode** (Optional): Station operating mode code.
 - **device_type** (Optional): Device model identifier (fetched once at boot).
@@ -142,26 +142,26 @@ The `switch`, `number`, and `button` platforms require `connection_mode: persist
 
 ##### Switches
 
-All switches support standard options from [Switch](https://esphome.io/components/switch/) and accept `marstek_ble_id** (Optional, ID):
+All switches support standard options from [Switch](https://esphome.io/components/switch/) and accept `marstek_ble_id` (Optional, ID):
 - **output_1** (Optional): Enables or disables AC Output 1.
 - **eps_mode** (Optional): Enables or disables Emergency Power Supply (EPS / UPS) mode.
 - **buzzer** (Optional): Enables or disables the station buzzer.
 
 ##### Numbers
 
-All numbers support standard options from [Number](https://esphome.io/components/number/) and accept `marstek_ble_id** (Optional, ID). Valid range is `100 W` to `2500 W** (step `50 W`):
+All numbers support standard options from [Number](https://esphome.io/components/number/) and accept `marstek_ble_id` (Optional, ID). Valid range is `100 W` to `2500 W` (step `50 W`):
 - **max_power_limit** (Optional): Maximum output power limit (W).
 - **ac_power_limit** (Optional): AC grid power limit (W).
 - **total_power_limit** (Optional): Total system power limit (W).
 
 ##### Buttons
 
-All buttons support standard options from [Button](https://esphome.io/components/button/) and accept `marstek_ble_id** (Optional, ID):
+All buttons support standard options from [Button](https://esphome.io/components/button/) and accept `marstek_ble_id` (Optional, ID):
 - **reboot** (Optional): Reboots the Marstek station.
 
 ##### Sensors
 
-All sensors support standard options from [Sensor](https://esphome.io/components/sensor/) and accept `marstek_ble_id** (Optional, ID):
+All sensors support standard options from [Sensor](https://esphome.io/components/sensor/) and accept `marstek_ble_id` (Optional, ID):
 
 ###### Battery & BMS Telemetry
 
@@ -170,7 +170,7 @@ All sensors support standard options from [Sensor](https://esphome.io/components
 - **design_capacity** (Optional): Rated battery capacity (Wh).
 - **battery_voltage** (Optional): Total battery pack voltage (V).
 - **battery_current** (Optional): Battery pack current (A, positive while charging, negative while discharging).
-- **battery_powe`r (Optional): Calculated battery power (W, battery_voltage * battery_current).
+- **battery_power** (Optional): Calculated battery power (W, battery_voltage * battery_current).
 - **battery_temperature** (Optional): Main battery temperature (°C).
 - **mosfet_temperature** (Optional): BMS MOSFET temperature (°C).
 - **voltage_limit** (Optional): Charge voltage limit (V).
@@ -179,8 +179,8 @@ All sensors support standard options from [Sensor](https://esphome.io/components
 - **runtime_hours** (Optional): Total cumulative operating time (h).
 - **error_code** (Optional): Active BMS error bitmask/code.
 - **warning_code** (Optional): Active BMS warning bitmask/code.
-- **temp_sensor_1` .. `temp_sensor_4** (Optional): Individual battery temperature probes 1–4 (°C).
-- **cell_1_voltage` .. `cell_16_voltage** (Optional): Individual cell voltages 1–16 (V).
+- **temp_sensor_1** .. **temp_sensor_4** (Optional): Individual battery temperature probes 1–4 (°C).
+- **cell_1_voltage** .. **cell_16_voltage** (Optional): Individual cell voltages 1–16 (V).
 
 ###### Power & Energy Counters
 

@@ -16,7 +16,6 @@ from . import (
 )
 
 DEPENDENCIES = ["marstek_ble"]
-MULTI_CONF = True
 
 MarstekNumber = marstek_ble_ns.class_(
     "MarstekNumber",

@@ -10,7 +10,6 @@ from esphome.const import ENTITY_CATEGORY_DIAGNOSTIC
 from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA, MarstekBLE
 
 DEPENDENCIES = ["marstek_ble"]
-MULTI_CONF = True
 
 CONF_BATTERY_STATE = "battery_state"
 CONF_WORK_MODE = "work_mode"

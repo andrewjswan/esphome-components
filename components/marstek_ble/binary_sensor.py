@@ -14,7 +14,6 @@ from esphome.const import (
 from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA, MarstekBLE
 
 DEPENDENCIES = ["marstek_ble"]
-MULTI_CONF = True
 
 CONF_WIFI_CONNECTED = "wifi_connected"
 CONF_MQTT_CONNECTED = "mqtt_connected"

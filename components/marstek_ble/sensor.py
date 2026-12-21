@@ -31,7 +31,6 @@ from . import CONF_MARSTEK_BLE_ID, MARSTEK_BLE_DEVICE_SCHEMA
 
 
 DEPENDENCIES = ["marstek_ble"]
-MULTI_CONF = True
 
 CONF_BATTERY_SOC = "battery_soc"
 CONF_BATTERY_SOH = "battery_soh"

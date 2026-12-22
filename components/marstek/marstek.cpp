@@ -1,12 +1,33 @@
 #include "marstek.h"
 
 #include "esphome/components/json/json_util.h"
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
+#include <cstdio>
 #include <fcntl.h>
 #include <lwip/sockets.h>
 
 namespace esphome::marstek {
+
+static const char *mode_to_string(MarstekMode mode) {
+  switch (mode) {
+#ifdef USE_MARSTEK_MODE_ACTIVE
+    case MarstekMode::ACTIVE:
+      return "active";
+#endif
+#ifdef USE_MARSTEK_MODE_PASSIVE
+    case MarstekMode::PASSIVE:
+      return "passive";
+#endif
+#ifdef USE_MARSTEK_MODE_HYBRID
+    case MarstekMode::HYBRID:
+      return "hybrid";
+#endif
+    default:
+      return "unknown";
+  }
+}
 
 void Marstek::setup() {
   this->target_addr_ = inet_addr(this->ip_address_.c_str());
@@ -38,8 +59,8 @@ void Marstek::setup() {
     return;
   }
 
-  ESP_LOGI(TAG, "Marstek monitor started (%s:%u, query_id: %d)", this->ip_address_.c_str(), this->port_,
-           this->query_id_);
+  ESP_LOGI(TAG, "Marstek monitor started (%s:%u, mode: %s)", this->ip_address_.c_str(), this->port_,
+           mode_to_string(this->mode_));
 }
 
 void Marstek::update() {
@@ -47,6 +68,23 @@ void Marstek::update() {
     return;
   }
 
+#ifdef USE_MARSTEK_MODE_PASSIVE
+  if (this->mode_ == MarstekMode::PASSIVE) {
+    return;
+  }
+#endif
+
+#ifdef USE_MARSTEK_MODE_HYBRID
+  if (this->mode_ == MarstekMode::HYBRID && this->has_received_) {
+    uint32_t elapsed = millis() - this->last_rx_time_;
+    if (elapsed < this->get_update_interval()) {
+      ESP_LOGV(TAG, "Skipping active query in hybrid mode (last reply %u ms ago)", elapsed);
+      return;
+    }
+  }
+#endif
+
+#if defined(USE_MARSTEK_MODE_ACTIVE) || defined(USE_MARSTEK_MODE_HYBRID)
   char payload[64];
   int payload_len =
       snprintf(payload, sizeof(payload), R"({"id":%d,"method":"ES.GetStatus","params":{"id":0}})", this->query_id_);
@@ -66,7 +104,9 @@ void Marstek::update() {
   if (sent < 0) {
     ESP_LOGW(TAG, "Failed to send ES.GetStatus query");
   }
+#endif
 }
+
 void Marstek::loop() {
   if (this->sock_ < 0) {
     return;
@@ -94,16 +134,29 @@ void Marstek::loop() {
 
 void Marstek::parse_response_(const char *data, size_t len) {
   json::parse_json(std::string(data, len), [this](JsonObject root) -> bool {
-    // Ignore broadcast replies meant for other clients (e.g., Home Assistant)
-    if ((root["id"] | 0) != this->query_id_ || !root["result"].is<JsonObject>()) {
+    if (!root["result"].is<JsonObject>()) {
       return false;
     }
+
+#ifdef USE_MARSTEK_MODE_ACTIVE
+    if (this->mode_ == MarstekMode::ACTIVE && (root["id"] | 0) != this->query_id_) {
+      return false;
+    }
+#endif
+
     JsonObject res = root["result"];
 
     // Verify essential status fields exist before updating states
     if (!res["bat_soc"].is<float>() || !res["ongrid_power"].is<float>()) {
       return false;
     }
+
+#ifdef USE_MARSTEK_MODE_HYBRID
+    if (this->mode_ == MarstekMode::HYBRID) {
+      this->last_rx_time_ = millis();
+      this->has_received_ = true;
+    }
+#endif
 
     float soc = res["bat_soc"].as<float>();
     float ongrid = res["ongrid_power"].as<float>();
@@ -140,6 +193,12 @@ void Marstek::dump_config() {
   ESP_LOGCONFIG(TAG, "Marstek version: %s", MARSTEK_VERSION);
   ESP_LOGCONFIG(TAG, "  IP Address: %s", this->ip_address_.c_str());
   ESP_LOGCONFIG(TAG, "  Port: %u", this->port_);
+  ESP_LOGCONFIG(TAG, "  Mode: %s", mode_to_string(this->mode_));
+#if defined(USE_MARSTEK_MODE_ACTIVE) || defined(USE_MARSTEK_MODE_HYBRID)
+  if (this->mode_ != MarstekMode::PASSIVE) {
+    ESP_LOGCONFIG(TAG, "  Query ID: %d", this->query_id_);
+  }
+#endif
   LOG_UPDATE_INTERVAL(this);
   LOG_BINARY_SENSOR("  ", "Grid Connected", this->grid_connected_);
   LOG_SENSOR("  ", "Battery Level", this->battery_level_);

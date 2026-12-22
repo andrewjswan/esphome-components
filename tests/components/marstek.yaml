@@ -7,39 +7,62 @@ external_components:
     components: [marstek]
 
 marstek:
-  - id: test_marstek_1
-    ip_address: 192.168.5.33
+  - id: test_marstek_hybrid
+    ip_address: 192.168.155.33
     port: 30000
+    mode: hybrid
+    query_id: 555
     update_interval: 60s
-  - id: test_marstek_2
-    ip_address: 192.168.5.34
+
+  - id: test_marstek_active
+    ip_address: 192.168.155.55
     port: 30001
+    mode: active
+    query_id: 777
+    update_interval: 60s
+
+  - id: test_marstek_passive
+    ip_address: 192.168.155.77
+    port: 30002
+    mode: passive
     update_interval: 60s
 
 binary_sensor:
   - platform: marstek
-    marstek_id: test_marstek_1
+    marstek_id: test_marstek_hybrid
     grid_connected:
-      name: "Marstek 1 Grid Connected"
+      name: "Marstek Hybrid Grid Connected"
+
   - platform: marstek
-    marstek_id: test_marstek_2
+    marstek_id: test_marstek_active
     grid_connected:
-      name: "Marstek 2 Grid Connected"
+      name: "Marstek Active Grid Connected"
+
+  - platform: marstek
+    marstek_id: test_marstek_passive
+    grid_connected:
+      name: "Marstek Passive Grid Connected"
 
 sensor:
   - platform: marstek
-    marstek_id: test_marstek_1
+    marstek_id: test_marstek_hybrid
     battery_level:
-      name: "Marstek 1 Battery Level"
+      name: "Marstek Hybrid Battery Level"
     ongrid_power:
-      name: "Marstek 1 On-Grid Power"
+      name: "Marstek Hybrid On-Grid Power"
     offgrid_power:
-      name: "Marstek 1 Off-Grid Power"
+      name: "Marstek Hybrid Off-Grid Power"
     battery_power:
-      name: "Marstek 1 Battery Power"
+      name: "Marstek Hybrid Battery Power"
     battery_capacity:
-      name: "Marstek 1 Battery Capacity"
+      name: "Marstek Hybrid Battery Capacity"
+
   - platform: marstek
-    marstek_id: test_marstek_2
+    marstek_id: test_marstek_active
     battery_level:
-      name: "Marstek 2 Battery Level"
+      name: "Marstek Active Battery Level"
+
+  - platform: marstek
+    marstek_id: test_marstek_passive
+    battery_level:
+      name: "Marstek Passive Battery Level"

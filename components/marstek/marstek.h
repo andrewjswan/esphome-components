@@ -46,7 +46,7 @@ class Marstek : public PollingComponent {
   int sock_{-1};
   std::string ip_address_;
   uint16_t port_{30000};
-  MarstekMode mode_{MarstekMode::HYBRID};
+  MarstekMode mode_{MarstekMode::ACTIVE};
   uint32_t target_addr_{0};
 
 #if defined(USE_MARSTEK_MODE_ACTIVE) || defined(USE_MARSTEK_MODE_HYBRID)

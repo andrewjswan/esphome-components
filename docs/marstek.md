@@ -111,3 +111,16 @@ sensor:
 - **offgrid_power** (Optional): Active power on the off-grid / UPS output (`W`). All options from [Sensor](https://esphome.io/components/sensor/).
 - **battery_power** (Optional): Battery charge/discharge power (`W`, negative while charging, positive while discharging). All options from [Sensor](https://esphome.io/components/sensor/).
 - **battery_capacity** (Optional): Remaining battery energy capacity (`Wh`). All options from [Sensor](https://esphome.io/components/sensor/).
+
+## Deployment Scenarios
+
+Because Marstek devices send Open API responses via subnet UDP broadcast and have a limited network buffer, choosing the right operating mode prevents packet collisions and reduces load on the station:
+
+- **Home Assistant and Marstek in Different VLANs (with `udp_relay`):**
+  Subnet broadcasts do not cross router/VLAN boundaries. Run the [UDP Relay](udp_relay.md) component on an ESP node in the same VLAN as the Marstek device, and point the [Marstek for Home Assistant](https://rhino-inquisitor.com) integration to that ESP node's IP address. Any ESP node in the same VLAN can simultaneously monitor the battery with `mode: passive` or `mode: hybrid` without generating extra queries.
+- **Multiple ESP Nodes in the Same VLAN (Primary / Secondary):**
+  Configure only **one** ESP node (or Home Assistant) to actively poll the station (`mode: active`), while setting all other ESP displays or controllers in that subnet to `mode: passive` or `mode: hybrid`. Secondary nodes will receive the broadcast replies for free, and `hybrid` nodes will automatically take over polling if the primary poller goes offline.
+- **Standalone ESP Node (No Home Assistant):**
+  Use the default `mode: active` with `update_interval: 60s` (or longer) to poll the station directly and display metrics or trigger local automations independently.
+- **Multiple Marstek Devices:**
+  Assign a unique Open API `port` (e.g., `30000`, `30001`) to each battery in the Marstek app and configure multiple `marstek` entries linked to their respective sensors via `marstek_id`.

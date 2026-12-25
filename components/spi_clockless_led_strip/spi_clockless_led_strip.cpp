@@ -7,35 +7,21 @@
 namespace esphome::spi_clockless_led_strip {
 
 void SPIClocklessLedStripLightOutput::setup() {
-  ESP_LOGCONFIG(TAG, "Setting up SPI Clockless LED Strip...");
-
-  size_t buffer_size = this->get_buffer_size_();
-  RAMAllocator<uint8_t> allocator(RAMAllocator<uint8_t>::ALLOC_INTERNAL);
-  this->buf_ = allocator.allocate(buffer_size);
-  if (this->buf_ == nullptr) {
-    ESP_LOGE(TAG, "Failed to allocate LED buffer (%zu bytes)", buffer_size);
+  if (this->internal_accessor_.color_data == nullptr) {
+    ESP_LOGE(TAG, "LED buffer allocation failed");
     this->mark_failed();
     return;
   }
-  memset(this->buf_, 0, buffer_size);
-
-  this->effect_data_ = allocator.allocate(this->num_leds_);
-  if (this->effect_data_ == nullptr) {
-    ESP_LOGE(TAG, "Failed to allocate effect buffer (%u bytes)", this->num_leds_);
-    this->mark_failed();
-    return;
-  }
-  memset(this->effect_data_, 0, this->num_leds_);
 
   led_model_t model = LED_MODEL_WS2812;
   switch (this->led_model_) {
-    case LED_MODEL_WS2812:
+    case CHIPSET_WS2812:
       model = LED_MODEL_WS2812;
       break;
-    case LED_MODEL_SK6812:
+    case CHIPSET_SK6812:
       model = LED_MODEL_SK6812;
       break;
-    case LED_MODEL_WS2811:
+    case CHIPSET_WS2811:
       model = LED_MODEL_WS2811;
       break;
   }
@@ -59,6 +45,8 @@ void SPIClocklessLedStripLightOutput::setup() {
     this->mark_failed();
     return;
   }
+
+  this->accessor_ = &this->internal_accessor_;
 }
 
 void SPIClocklessLedStripLightOutput::write_state(light::LightState *state) {
@@ -67,20 +55,21 @@ void SPIClocklessLedStripLightOutput::write_state(light::LightState *state) {
   }
 
   uint32_t now = micros();
-  if (this->max_refresh_rate_.has_value() && (now - this->last_refresh_) < *this->max_refresh_rate_) {
+  if (this->max_refresh_rate_ > 0 && (now - this->last_refresh_) < this->max_refresh_rate_) {
     this->schedule_show();
     return;
   }
   this->last_refresh_ = now;
-  this->mark_shown();
+  this->mark_shown_();
 
   const uint8_t stride = this->is_rgbw_ ? 4 : 3;
+  const uint8_t *data = this->internal_accessor_.color_data;
   for (uint16_t i = 0; i < this->num_leds_; i++) {
-    const uint8_t *pixel = this->buf_ + (i * stride);
+    const uint8_t *px = data + (i * stride);
     if (this->is_rgbw_) {
-      led_strip_set_pixel_rgbw(this->led_strip_, i, pixel[0], pixel[1], pixel[2], pixel[3]);
+      led_strip_set_pixel_rgbw(this->led_strip_, i, px[0], px[1], px[2], px[3]);
     } else {
-      led_strip_set_pixel(this->led_strip_, i, pixel[0], pixel[1], pixel[2]);
+      led_strip_set_pixel(this->led_strip_, i, px[0], px[1], px[2]);
     }
   }
 
@@ -90,37 +79,14 @@ void SPIClocklessLedStripLightOutput::write_state(light::LightState *state) {
   }
 }
 
-light::ESPColorView SPIClocklessLedStripLightOutput::get_view_internal(int32_t index) const {
-  size_t pos = index * (this->is_rgbw_ ? 4 : 3);
-  uint8_t *base = this->buf_ + pos;
-  uint8_t *white = this->is_rgbw_ ? (base + 3) : nullptr;
-
-  switch (this->rgb_order_) {
-    case ORDER_RGB:
-      return light::ESPColorView(base + 0, base + 1, base + 2, white, this->effect_data_ + index, &this->correction_);
-    case ORDER_RBG:
-      return light::ESPColorView(base + 0, base + 2, base + 1, white, this->effect_data_ + index, &this->correction_);
-    case ORDER_GRB:
-      return light::ESPColorView(base + 1, base + 0, base + 2, white, this->effect_data_ + index, &this->correction_);
-    case ORDER_GBR:
-      return light::ESPColorView(base + 2, base + 0, base + 1, white, this->effect_data_ + index, &this->correction_);
-    case ORDER_BRG:
-      return light::ESPColorView(base + 1, base + 2, base + 0, white, this->effect_data_ + index, &this->correction_);
-    case ORDER_BGR:
-      return light::ESPColorView(base + 2, base + 1, base + 0, white, this->effect_data_ + index, &this->correction_);
-    default:
-      return light::ESPColorView(base + 1, base + 0, base + 2, white, this->effect_data_ + index, &this->correction_);
-  }
-}
-
 void SPIClocklessLedStripLightOutput::dump_config() {
   ESP_LOGCONFIG(TAG, "SPI Clockless LED Strip version: %s", SPI_CLOCKLESS_VERSION);
   ESP_LOGCONFIG(TAG, "  Pin: GPIO%u", this->pin_);
   ESP_LOGCONFIG(TAG, "  SPI Host: %s", (this->spi_host_ == SPI_HOST_2) ? "SPI2 (HSPI)" : "SPI3 (VSPI)");
   ESP_LOGCONFIG(TAG, "  Num LEDs: %u", this->num_leds_);
   ESP_LOGCONFIG(TAG, "  Is RGBW: %s", YESNO(this->is_rgbw_));
-  if (this->max_refresh_rate_.has_value()) {
-    ESP_LOGCONFIG(TAG, "  Max Refresh Rate: %u us", *this->max_refresh_rate_);
+  if (this->max_refresh_rate_ > 0) {
+    ESP_LOGCONFIG(TAG, "  Max Refresh Rate: %" PRIu32 " us", this->max_refresh_rate_);
   }
 }
 

@@ -22,7 +22,7 @@ light:
     pin: GPIO16
     num_leds: 30
     chipset: SK6812
-    rgb_order: GRBW
+    rgb_order: GRB
     is_rgbw: true
     spi_host: SPI2
-    max_refresh_rate: 30ms
+    max_refresh_rate: 20ms

@@ -69,8 +69,7 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_SPI_HOST, default="SPI3"): cv.enum(SPI_HOSTS, upper=True),
             cv.Optional(CONF_MAX_REFRESH_RATE): cv.positive_time_period_microseconds,
         },
-    ).extend(cv.COMPONENT_SCHEMA),
-    cv.only_with_esp_idf,
+    ).extend(cv.COMPONENT_SCHEMA)
 )
 
 

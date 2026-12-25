@@ -1,9 +1,12 @@
+"""SPI Clockless Led Strip component for ESPHome."""
+
+import logging
+
 import esphome.codegen as cg
 from esphome.components import esp32, light
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_CHIPSET,
-    CONF_ID,
     CONF_MAX_REFRESH_RATE,
     CONF_NUM_LEDS,
     CONF_OUTPUT_ID,
@@ -13,24 +16,28 @@ from esphome.const import (
 from esphome import pins
 
 CODEOWNERS = ["@andrewjswan"]
+
+logging.info("Load SPI Clockless Led Strip component https://github.com/andrewjswan/esphome-components")
+logging.info("If you like the SPI Clockless Led Strip component, you can support it with a star ⭐ on GitHub.")
+
 DEPENDENCIES = ["esp32"]
 
 CONF_IS_RGBW = "is_rgbw"
 CONF_SPI_HOST = "spi_host"
 
-esp32_spi_led_strip_ns = cg.esphome_ns.namespace("esp32_spi_led_strip")
-ESP32SPILedStripLightOutput = esp32_spi_led_strip_ns.class_(
-    "ESP32SPILedStripLightOutput", light.AddressableLight
+spi_clockless_led_strip_ns = cg.esphome_ns.namespace("spi_clockless_led_strip")
+SPIClocklessLedStripLightOutput = spi_clockless_led_strip_ns.class_(
+    "SPIClocklessLedStripLightOutput", light.AddressableLight
 )
 
-LEDModel = esp32_spi_led_strip_ns.enum("LEDModel")
+LEDModel = spi_clockless_led_strip_ns.enum("LEDModel")
 LED_MODELS = {
     "WS2812": LEDModel.LED_MODEL_WS2812,
     "SK6812": LEDModel.LED_MODEL_SK6812,
     "WS2811": LEDModel.LED_MODEL_WS2811,
 }
 
-RGBOrder = esp32_spi_led_strip_ns.enum("RGBOrder")
+RGBOrder = spi_clockless_led_strip_ns.enum("RGBOrder")
 RGB_ORDERS = {
     "RGB": RGBOrder.ORDER_RGB,
     "RBG": RGBOrder.ORDER_RBG,
@@ -40,7 +47,7 @@ RGB_ORDERS = {
     "BGR": RGBOrder.ORDER_BGR,
 }
 
-SPIHost = esp32_spi_led_strip_ns.enum("SPIHost")
+SPIHost = spi_clockless_led_strip_ns.enum("SPIHost")
 SPI_HOSTS = {
     "SPI2": SPIHost.SPI_HOST_2,
     "HSPI": SPIHost.SPI_HOST_2,
@@ -51,7 +58,7 @@ SPI_HOSTS = {
 CONFIG_SCHEMA = cv.All(
     light.ADDRESSABLE_LIGHT_SCHEMA.extend(
         {
-            cv.GenerateID(CONF_OUTPUT_ID): cv.declare_id(ESP32SPILedStripLightOutput),
+            cv.GenerateID(CONF_OUTPUT_ID): cv.declare_id(SPIClocklessLedStripLightOutput),
             cv.Required(CONF_PIN): pins.internal_gpio_output_pin_number,
             cv.Required(CONF_NUM_LEDS): cv.positive_not_null_int,
             cv.Optional(CONF_RGB_ORDER, default="GRB"): cv.enum(RGB_ORDERS, upper=True),
@@ -63,7 +70,6 @@ CONFIG_SCHEMA = cv.All(
     ).extend(cv.COMPONENT_SCHEMA),
     cv.only_with_esp_idf,
 )
-
 
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_OUTPUT_ID])

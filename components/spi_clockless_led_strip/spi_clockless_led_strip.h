@@ -11,6 +11,9 @@
 
 namespace esphome::spi_clockless_led_strip {
 
+static const char *const SPI_CLOCKLESS_VERSION = "2026.12.1";
+static const char *const TAG = "spi_clockless_led_strip";
+
 enum StripChipset : uint8_t {
   CHIPSET_WS2812,
   CHIPSET_SK6812,

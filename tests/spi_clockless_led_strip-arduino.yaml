@@ -1,0 +1,13 @@
+# SPI Clockless LED Strip component test with Arduino framework
+
+substitutions:
+  device: "spi-clockless-led-strip-arduino"
+  name: "spi-clockless-led-strip-arduino"
+  friendly_name: "SPI Clockless LED Strip Arduino Test"
+  project_name: "ajs.spi-clockless-led-strip-test"
+  comment: "ESPHome SPI Clockless LED Strip Component Test (Arduino)"
+
+packages:
+  base: !include common/base.yaml
+  framework: !include common/arduino.yaml
+  component: !include components/spi_clockless_led_strip.yaml

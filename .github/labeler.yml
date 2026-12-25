@@ -36,3 +36,6 @@ Websocket:
 
 udp relay:
   - '/(\s|^)(udp(-|\s|_)relay)(:|\s|$)/i'
+
+spi_clockless:
+  - '/(\s|^)(spi(-|\s|_)clockless)(:|\s|$)/i'

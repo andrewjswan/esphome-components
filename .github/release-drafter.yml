@@ -37,6 +37,10 @@ categories:
     when:
       labels:
         - marstek
+  - title: 💡 SPI DMA Clockless LED Strip
+    when:
+      labels:
+        - spi_clockless
   - title: ↔️ WebSocket
     when:
       labels:

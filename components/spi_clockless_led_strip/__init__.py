@@ -3,8 +3,9 @@
 import logging
 
 import esphome.codegen as cg
-from esphome.components import esp32, light
 import esphome.config_validation as cv
+from esphome import pins
+from esphome.components import esp32, light
 from esphome.const import (
     CONF_CHIPSET,
     CONF_MAX_REFRESH_RATE,
@@ -13,7 +14,7 @@ from esphome.const import (
     CONF_PIN,
     CONF_RGB_ORDER,
 )
-from esphome import pins
+from esphome.types import ConfigType
 
 CODEOWNERS = ["@andrewjswan"]
 
@@ -27,7 +28,7 @@ CONF_SPI_HOST = "spi_host"
 
 spi_clockless_led_strip_ns = cg.esphome_ns.namespace("spi_clockless_led_strip")
 SPIClocklessLedStripLightOutput = spi_clockless_led_strip_ns.class_(
-    "SPIClocklessLedStripLightOutput", light.AddressableLight
+    "SPIClocklessLedStripLightOutput", light.AddressableLight,
 )
 
 LEDModel = spi_clockless_led_strip_ns.enum("LEDModel")
@@ -66,13 +67,15 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_IS_RGBW, default=False): cv.boolean,
             cv.Optional(CONF_SPI_HOST, default="SPI3"): cv.enum(SPI_HOSTS, upper=True),
             cv.Optional(CONF_MAX_REFRESH_RATE): cv.positive_time_period_microseconds,
-        }
+        },
     ).extend(cv.COMPONENT_SCHEMA),
     cv.only_with_esp_idf,
 )
 
-async def to_code(config):
+async def to_code(config: ConfigType) -> None:
+    """Generate code for the SPI Clockless LED Strip component."""
     var = cg.new_Pvariable(config[CONF_OUTPUT_ID])
+
     await cg.register_component(var, config)
     await light.register_light(var, config)
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#ifdef USE_ESP_IDF
+#ifdef USE_ESP32
 
 #include "esphome/components/light/addressable_light.h"
 #include "esphome/components/light/light_output.h"
@@ -90,4 +90,4 @@ class SPIClocklessLedStripLightOutput : public light::AddressableLight {
 
 }  // namespace esphome::spi_clockless_led_strip
 
-#endif  // USE_ESP_IDF
+#endif  // USE_ESP32

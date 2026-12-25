@@ -114,7 +114,7 @@ light::ESPColorView SPIClocklessLedStripLightOutput::get_view_internal(int32_t i
 }
 
 void SPIClocklessLedStripLightOutput::dump_config() {
-  ESP_LOGCONFIG(TAG, "SPI Clockless LED Strip:");
+  ESP_LOGCONFIG(TAG, "SPI Clockless LED Strip version: %s", SPI_CLOCKLESS_VERSION);
   ESP_LOGCONFIG(TAG, "  Pin: GPIO%u", this->pin_);
   ESP_LOGCONFIG(TAG, "  SPI Host: %s", (this->spi_host_ == SPI_HOST_2) ? "SPI2 (HSPI)" : "SPI3 (VSPI)");
   ESP_LOGCONFIG(TAG, "  Num LEDs: %u", this->num_leds_);

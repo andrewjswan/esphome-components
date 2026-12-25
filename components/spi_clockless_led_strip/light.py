@@ -6,6 +6,7 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome import pins
 from esphome.components import esp32, light
+from esphome.components.light.channel_colors import ChannelColors
 from esphome.const import (
     CONF_CHIPSET,
     CONF_MAX_REFRESH_RATE,
@@ -29,24 +30,23 @@ CONF_SPI_HOST = "spi_host"
 spi_clockless_led_strip_ns = cg.esphome_ns.namespace("spi_clockless_led_strip")
 SPIClocklessLedStripLightOutput = spi_clockless_led_strip_ns.class_(
     "SPIClocklessLedStripLightOutput",
-    light.AddressableLight,
+    light.BufferedAddressableLight,
 )
 
-LEDModel = spi_clockless_led_strip_ns.enum("LEDModel")
+StripChipset = spi_clockless_led_strip_ns.enum("StripChipset")
 LED_MODELS = {
-    "WS2812": LEDModel.LED_MODEL_WS2812,
-    "SK6812": LEDModel.LED_MODEL_SK6812,
-    "WS2811": LEDModel.LED_MODEL_WS2811,
+    "WS2812": StripChipset.CHIPSET_WS2812,
+    "SK6812": StripChipset.CHIPSET_SK6812,
+    "WS2811": StripChipset.CHIPSET_WS2811,
 }
 
-RGBOrder = spi_clockless_led_strip_ns.enum("RGBOrder")
 RGB_ORDERS = {
-    "RGB": RGBOrder.ORDER_RGB,
-    "RBG": RGBOrder.ORDER_RBG,
-    "GRB": RGBOrder.ORDER_GRB,
-    "GBR": RGBOrder.ORDER_GBR,
-    "BRG": RGBOrder.ORDER_BRG,
-    "BGR": RGBOrder.ORDER_BGR,
+    "RGB": ChannelColors(0, 1, 2, 3),
+    "RBG": ChannelColors(0, 2, 1, 3),
+    "GRB": ChannelColors(1, 0, 2, 3),
+    "GBR": ChannelColors(2, 0, 1, 3),
+    "BRG": ChannelColors(1, 2, 0, 3),
+    "BGR": ChannelColors(2, 1, 0, 3),
 }
 
 SPIHost = spi_clockless_led_strip_ns.enum("SPIHost")
@@ -57,34 +57,40 @@ SPI_HOSTS = {
     "VSPI": SPIHost.SPI_HOST_3,
 }
 
-CONFIG_SCHEMA = cv.All(
-    light.ADDRESSABLE_LIGHT_SCHEMA.extend(
-        {
-            cv.GenerateID(CONF_OUTPUT_ID): cv.declare_id(SPIClocklessLedStripLightOutput),
-            cv.Required(CONF_PIN): pins.internal_gpio_output_pin_number,
-            cv.Required(CONF_NUM_LEDS): cv.positive_not_null_int,
-            cv.Optional(CONF_RGB_ORDER, default="GRB"): cv.enum(RGB_ORDERS, upper=True),
-            cv.Optional(CONF_CHIPSET, default="WS2812"): cv.enum(LED_MODELS, upper=True),
-            cv.Optional(CONF_IS_RGBW, default=False): cv.boolean,
-            cv.Optional(CONF_SPI_HOST, default="SPI3"): cv.enum(SPI_HOSTS, upper=True),
-            cv.Optional(CONF_MAX_REFRESH_RATE): cv.positive_time_period_microseconds,
-        },
-    ).extend(cv.COMPONENT_SCHEMA)
-)
+CONFIG_SCHEMA = light.ADDRESSABLE_LIGHT_SCHEMA.extend(
+    {
+        cv.GenerateID(CONF_OUTPUT_ID): cv.declare_id(SPIClocklessLedStripLightOutput),
+        cv.Required(CONF_PIN): pins.internal_gpio_output_pin_number,
+        cv.Required(CONF_NUM_LEDS): cv.positive_not_null_int,
+        cv.Optional(CONF_RGB_ORDER, default="GRB"): cv.enum(RGB_ORDERS, upper=True),
+        cv.Optional(CONF_CHIPSET, default="WS2812"): cv.enum(LED_MODELS, upper=True),
+        cv.Optional(CONF_IS_RGBW, default=False): cv.boolean,
+        cv.Optional(CONF_SPI_HOST, default="SPI3"): cv.enum(SPI_HOSTS, upper=True),
+        cv.Optional(CONF_MAX_REFRESH_RATE): cv.positive_time_period_microseconds,
+    }
+).extend(cv.COMPONENT_SCHEMA)
 
 
 async def to_code(config: ConfigType) -> None:
     """Generate code for the SPI Clockless LED Strip component."""
-    var = cg.new_Pvariable(config[CONF_OUTPUT_ID])
+    num_leds = config[CONF_NUM_LEDS]
+    is_rgbw = config[CONF_IS_RGBW]
+    channels = 4 if is_rgbw else 3
 
+    var = cg.new_Pvariable(
+        config[CONF_OUTPUT_ID],
+        num_leds,
+        config[CONF_RGB_ORDER],
+    )
     await cg.register_component(var, config)
     await light.register_light(var, config)
 
+    led_data = light.static_led_buffer(config[CONF_OUTPUT_ID], num_leds, channels)
+    cg.add(var.set_buffer(led_data))
+
     cg.add(var.set_pin(config[CONF_PIN]))
-    cg.add(var.set_num_leds(config[CONF_NUM_LEDS]))
-    cg.add(var.set_rgb_order(config[CONF_RGB_ORDER]))
     cg.add(var.set_led_model(config[CONF_CHIPSET]))
-    cg.add(var.set_is_rgbw(config[CONF_IS_RGBW]))
+    cg.add(var.set_is_rgbw(is_rgbw))
     cg.add(var.set_spi_host(config[CONF_SPI_HOST]))
 
     if CONF_MAX_REFRESH_RATE in config:

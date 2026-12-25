@@ -1,8 +1,8 @@
 # SPI Clockless LED Strip component test with ESP-IDF framework
 
 substitutions:
-  device: "spi-clockless-led-strip-esp-idf"
-  name: "spi-clockless-led-strip-esp-idf"
+  device: "spi-led-strip-esp-idf"
+  name: "spi-led-strip-esp-idf"
   friendly_name: "SPI Clockless LED Strip ESP-IDF Test"
   project_name: "ajs.spi-clockless-led-strip-test"
   comment: "ESPHome SPI Clockless LED Strip Component Test (ESP-IDF)"

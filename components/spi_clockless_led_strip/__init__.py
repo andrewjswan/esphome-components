@@ -28,7 +28,8 @@ CONF_SPI_HOST = "spi_host"
 
 spi_clockless_led_strip_ns = cg.esphome_ns.namespace("spi_clockless_led_strip")
 SPIClocklessLedStripLightOutput = spi_clockless_led_strip_ns.class_(
-    "SPIClocklessLedStripLightOutput", light.AddressableLight,
+    "SPIClocklessLedStripLightOutput",
+    light.AddressableLight,
 )
 
 LEDModel = spi_clockless_led_strip_ns.enum("LEDModel")
@@ -71,6 +72,7 @@ CONFIG_SCHEMA = cv.All(
     ).extend(cv.COMPONENT_SCHEMA),
     cv.only_with_esp_idf,
 )
+
 
 async def to_code(config: ConfigType) -> None:
     """Generate code for the SPI Clockless LED Strip component."""

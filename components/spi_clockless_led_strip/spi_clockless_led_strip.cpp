@@ -1,6 +1,6 @@
 #include "spi_clockless_led_strip.h"
 
-#ifdef USE_ESP_IDF
+#ifdef USE_ESP32
 
 #include "esphome/core/log.h"
 
@@ -126,4 +126,4 @@ void SPIClocklessLedStripLightOutput::dump_config() {
 
 }  // namespace esphome::spi_clockless_led_strip
 
-#endif  // USE_ESP_IDF
+#endif  // USE_ESP32

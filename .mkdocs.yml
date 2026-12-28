@@ -101,6 +101,7 @@ nav:
       - Marstek: marstek.md
       - WebSocket Client: websocket_client.md
       - UDP Relay: udp_relay.md
+      - SPI Clockless LED Strip: spi_clockless_led_strip.md
   - Additionals: additionals.md
   - Changelog: CHANGELOG.md
 

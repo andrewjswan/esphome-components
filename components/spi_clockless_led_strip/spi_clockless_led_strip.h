@@ -23,7 +23,7 @@ enum SPIHost : uint8_t {
   SPI_HOST_3,
 };
 
-class SPIClocklessLedStripLightOutput final : public light::BufferedAddressableLight {
+class SPIClocklessLedStripLightOutput final : public light::AddressableLight {
  public:
   void setup() override;
   void dump_config() override;
@@ -31,6 +31,7 @@ class SPIClocklessLedStripLightOutput final : public light::BufferedAddressableL
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
   void set_buffer(uint8_t *led_data) { this->internal_accessor_.set_buffer(led_data, this->num_leds_); }
   void set_num_leds(uint16_t num_leds) { this->num_leds_ = num_leds; }
+  void set_channel_colors(light::ChannelColors channel_colors) { this->internal_accessor_.channel_colors = channel_colors; }
 
   light::LightTraits get_traits() override {
     auto traits = light::LightTraits();

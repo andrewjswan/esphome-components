@@ -20,6 +20,7 @@ External components for ESPHome
 - [Marstek](https://andrewjswan.github.io/esphome-components/marstek/)
 - [WebSocket Client](https://andrewjswan.github.io/esphome-components/websocket_client/)
 - [UDP Relay](https://andrewjswan.github.io/esphome-components/udp_relay/)
+- [SPI Clockless LED Strip](https://andrewjswan.github.io/esphome-components/spi_clockless_led_strip/)
 - [CUBIC CM1106 Single Beam NDIR CO2 Sensor Module](https://esphome.io/components/sensor/cm1106.html)
 - [CUBIC PM2005/PM2105 Laser Particle Sensor Module](https://esphome.io/components/sensor/pm2005.html)
 

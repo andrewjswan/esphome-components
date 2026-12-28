@@ -1,0 +1,28 @@
+# SPI Clockless LED Strip component test configuration
+
+external_components:
+  - source:
+      type: local
+      path: ../../components
+    components: [spi_clockless_led_strip]
+
+light:
+  - platform: spi_clockless_led_strip
+    id: test_spi_strip_rgb
+    name: "SPI Clockless RGB Strip"
+    pin: GPIO13
+    num_leds: 60
+    chipset: WS2812
+    rgb_order: GRB
+    spi_host: SPI3
+
+  - platform: spi_clockless_led_strip
+    id: test_spi_strip_rgbw
+    name: "SPI Clockless RGBW Strip"
+    pin: GPIO16
+    num_leds: 30
+    chipset: SK6812
+    rgb_order: GRB
+    is_rgbw: true
+    spi_host: SPI2
+    max_refresh_rate: 20ms

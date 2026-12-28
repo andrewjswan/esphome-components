@@ -34,7 +34,9 @@ class SPIClocklessLedStripLightOutput final : public light::AddressableLight {
   void clear_effect_data() override { this->internal_accessor_.clear_effect_data(this->num_leds_); }
   light::LightTraits get_traits() override { return this->internal_accessor_.channel_colors.traits(); }
 
-  void set_channel_colors(light::ChannelColors channel_colors) { this->internal_accessor_.channel_colors = channel_colors; }
+  void set_channel_colors(light::ChannelColors channel_colors) {
+    this->internal_accessor_.channel_colors = channel_colors;
+  }
   void set_buffer(uint8_t *led_data) { this->internal_accessor_.set_buffer(led_data, this->num_leds_); }
   void set_led_model(StripChipset model) { this->led_model_ = model; }
   void set_max_refresh_rate(uint32_t interval_us) { this->max_refresh_rate_ = interval_us; }

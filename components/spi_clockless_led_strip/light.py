@@ -6,7 +6,6 @@ import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome import pins
 from esphome.components import esp32, light
-from esphome.components.const import CONF_CHANNEL_COLORS, CONF_IS_WRGB
 from esphome.const import (
     CONF_CHIPSET,
     CONF_IS_RGBW,

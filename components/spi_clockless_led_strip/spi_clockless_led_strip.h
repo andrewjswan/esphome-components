@@ -29,7 +29,8 @@ class SPIClocklessLedStripLightOutput final : public light::AddressableLight {
   void dump_config() override;
   void write_state(light::LightState *state) override;
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
-  void set_buffer(uint8_t *led_data) { this->internal_accessor_.set_buffer(led_data, this->num_leds_); }
+  int32_t size() const override { return this->num_leds_; }
+  void set_buffer(uint8_t *led_data) { this->internal_accessor_.color_data = led_data; }
   void set_num_leds(uint16_t num_leds) { this->num_leds_ = num_leds; }
   void set_channel_colors(light::ChannelColors channel_colors) { this->internal_accessor_.channel_colors = channel_colors; }
 
@@ -49,7 +50,9 @@ class SPIClocklessLedStripLightOutput final : public light::AddressableLight {
   void set_max_refresh_rate(uint32_t interval_us) { this->max_refresh_rate_ = interval_us; }
 
  protected:
+  light::ESPColorAccessor internal_accessor_{};
   led_strip_handle_t led_strip_{nullptr};
+  uint16_t num_leds_{0};
   uint8_t pin_{0};
   StripChipset led_model_{CHIPSET_WS2812};
   SPIHost spi_host_{SPI_HOST_3};

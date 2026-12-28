@@ -3,10 +3,8 @@
 #ifdef USE_ESP32
 
 #include "esphome/components/light/addressable_light.h"
-#include "esphome/components/light/channel_colors.h"
 #include "esphome/core/component.h"
 
-#include <driver/spi_master.h>
 #include <led_strip.h>
 
 namespace esphome::spi_clockless_led_strip {

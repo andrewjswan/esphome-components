@@ -54,7 +54,7 @@ CONFIG_SCHEMA = light.ADDRESSABLE_LIGHT_SCHEMA.extend(
         cv.Optional(CONF_IS_RGBW, default=False): cv.boolean,
         cv.Optional(CONF_SPI_HOST, default="SPI3"): cv.enum(HOSTS, upper=True),
         cv.Optional(CONF_MAX_REFRESH_RATE): cv.positive_time_period_microseconds,
-    }
+    },
 ).extend(cv.COMPONENT_SCHEMA)
 
 
@@ -81,9 +81,9 @@ async def to_code(config: ConfigType) -> None:
     cg.add(
         var.set_channel_colors(
             cg.RawExpression(
-                f"esphome::light::ChannelColors({r_idx}, {g_idx}, {b_idx}, {w_idx})"
-            )
-        )
+                f"esphome::light::ChannelColors({r_idx}, {g_idx}, {b_idx}, {w_idx})",
+            ),
+        ),
     )
 
     led_data = light.static_led_buffer(config[CONF_OUTPUT_ID], num_leds, bytes_per_led)

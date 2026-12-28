@@ -3,6 +3,7 @@
 #ifdef USE_ESP32
 
 #include "esphome/core/log.h"
+#include <cinttypes>
 
 namespace esphome::spi_clockless_led_strip {
 
@@ -30,8 +31,9 @@ void SPIClocklessLedStripLightOutput::setup() {
   strip_config.strip_gpio_num = this->pin_;
   strip_config.max_leds = this->num_leds_;
   strip_config.led_model = model;
+  const bool is_rgbw = this->internal_accessor_.channel_colors.has_white();
   strip_config.color_component_format =
-      this->is_rgbw_ ? LED_STRIP_COLOR_COMPONENT_FMT_RGBW : LED_STRIP_COLOR_COMPONENT_FMT_RGB;
+      is_rgbw ? LED_STRIP_COLOR_COMPONENT_FMT_RGBW : LED_STRIP_COLOR_COMPONENT_FMT_RGB;
   strip_config.flags.invert_out = false;
 
   led_strip_spi_config_t spi_config = {};
@@ -62,11 +64,12 @@ void SPIClocklessLedStripLightOutput::write_state(light::LightState *state) {
   this->last_refresh_ = now;
   this->mark_shown_();
 
-  const uint8_t stride = this->is_rgbw_ ? 4 : 3;
+  const bool is_rgbw = this->internal_accessor_.channel_colors.has_white();
+  const uint8_t stride = is_rgbw ? 4 : 3;
   const uint8_t *data = this->internal_accessor_.color_data;
   for (uint16_t i = 0; i < this->num_leds_; i++) {
     const uint8_t *px = data + (i * stride);
-    if (this->is_rgbw_) {
+    if (is_rgbw) {
       led_strip_set_pixel_rgbw(this->led_strip_, i, px[0], px[1], px[2], px[3]);
     } else {
       led_strip_set_pixel(this->led_strip_, i, px[0], px[1], px[2]);
@@ -84,7 +87,7 @@ void SPIClocklessLedStripLightOutput::dump_config() {
   ESP_LOGCONFIG(TAG, "  Pin: GPIO%u", this->pin_);
   ESP_LOGCONFIG(TAG, "  SPI Host: %s", (this->spi_host_ == SPI_HOST_2) ? "SPI2 (HSPI)" : "SPI3 (VSPI)");
   ESP_LOGCONFIG(TAG, "  Num LEDs: %u", this->num_leds_);
-  ESP_LOGCONFIG(TAG, "  Is RGBW: %s", YESNO(this->is_rgbw_));
+  ESP_LOGCONFIG(TAG, "  Is RGBW: %s", YESNO(this->internal_accessor_.channel_colors.has_white()));
   if (this->max_refresh_rate_ > 0) {
     ESP_LOGCONFIG(TAG, "  Max Refresh Rate: %" PRIu32 " us", this->max_refresh_rate_);
   }
